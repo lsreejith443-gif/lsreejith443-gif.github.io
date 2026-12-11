@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfaf6">
-  <meta name="description" content="Sreejith L’s web workshop. Explore Virtual Try-On, Ruby Reverie, and Candle Light.">
+  <meta name="description" content="Sreejith L, a computer science and engineering student in Kottayam working toward a career in AI and machine learning.">
   <title>Sreejith L | Web Workshop</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -22,15 +22,15 @@
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hello">
       <figure class="bench">
+        <canvas class="bench-wave" width="1080" height="250" aria-hidden="true"></canvas>
         <div class="bench-picture">
           <img class="bench-art" src="./assets/workbench.png" width="1536" height="1024" alt="A cut-paper workbench with a blue laptop, a notebook and electronics tools." fetchpriority="high">
-          <i class="terminal-light" aria-hidden="true"></i>
         </div>
-        <button class="bench-switch" type="button" aria-pressed="false" hidden>Desk light</button>
+        <button class="bench-switch" type="button" aria-pressed="false" hidden><span>Darkroom mode</span><i aria-hidden="true"></i></button>
       </figure>
       <div class="hero-copy">
         <h1 id="hello">Hello, I’m Sreejith.</h1>
-        <p>Computer science student in Kottayam. Welcome to my web workshop.</p>
+        <p>Computer science and engineering student in Kottayam, working toward a career in AI and machine learning.</p>
       </div>
       <a class="section-jump" href="#work" aria-label="Explore projects"><span aria-hidden="true">⌄</span></a>
     </section>
@@ -43,29 +43,21 @@
         <div class="projects">
           <article class="project project-fit">
             <a class="print" href="./projects/virtual-try-on.html" aria-labelledby="fit-title">
-              <div class="study fit-study" aria-hidden="true">
-                <div class="viewfinder"><span class="fit-rec">Live</span><div class="garment"></div><span class="fit-scale"></span></div>
-                <div class="fit-strip"><span></span><span></span><span></span></div>
-              </div>
+              <img class="project-capture tryon-capture" src="./assets/virtual-try-on.jpg" width="1080" height="1030" alt="The garment upload and fit controls in Virtual Try-On." loading="lazy">
               <h3 id="fit-title">Virtual Try-On</h3>
               <span class="print-type">Camera &amp; Canvas</span>
             </a>
           </article>
           <article class="project project-rose">
             <a class="print" href="./projects/ruby-reverie.html" aria-labelledby="rose-title">
-              <div class="study rose-study" aria-hidden="true">
-                <div class="petals"><span></span><span></span><span></span></div>
-                <span class="rose-stem"></span>
-              </div>
+              <img class="project-capture" src="./assets/ruby-reverie.jpg" width="1080" height="864" alt="The rendered glass rose on the Ruby Reverie home screen." loading="lazy">
               <h3 id="rose-title">Ruby Reverie</h3>
               <span class="print-type">Interactive storytelling</span>
             </a>
           </article>
           <article class="project project-candle">
             <a class="print" href="./projects/candle-light.html" aria-labelledby="candle-title">
-              <div class="study candle-study" aria-hidden="true">
-                <div class="candle-art"><div class="flame"></div><div class="wick"></div><div class="wax"></div></div>
-              </div>
+              <img class="project-capture candle-capture" src="./assets/candle-light.jpg" width="1080" height="878" alt="The Candle Light demo with its flame on." loading="lazy">
               <h3 id="candle-title">Candle Light</h3>
               <span class="print-type">CSS &amp; JavaScript</span>
             </a>
@@ -76,24 +68,22 @@
     </section>
     <section class="about shell" id="about" aria-labelledby="about-title">
       <figure class="portrait">
-        <div class="portrait-window" data-look="terminal">
-          <img src="./assets/sreejith.jpg" alt="Portrait of Sreejith L" width="480" height="480" loading="lazy">
-          <div class="portrait-stickers" aria-hidden="true">
-            <div class="sticker sticker-terminal"><i></i><i></i></div>
-            <div class="sticker sticker-antenna"><i></i><i></i><b>?</b></div>
-            <div class="sticker sticker-pixels"><i></i><i></i><i></i></div>
-          </div>
+        <div class="portrait-window">
+          <img class="portrait-original" src="./assets/sreejith.jpg" alt="Portrait of Sreejith L" width="460" height="460" loading="lazy">
+          <img class="portrait-night" src="./assets/sreejith-screen-light.jpg" alt="" width="460" height="460" loading="lazy">
         </div>
         <figcaption>Kottayam, Kerala</figcaption>
       </figure>
       <div class="about-copy">
         <h2 id="about-title">A bit about me.</h2>
-        <p>I’m studying Computer Science and Engineering at Mangalam College of Engineering. I’m interested in Python, and I build for the browser to see what happens when you put a small idea in someone’s hands.</p>
-        <p>Sometimes that means working with a live camera feed. Sometimes it’s as simple as finding the right moment for a rose to open or a flame to appear.</p>
+        <p>I’m a Computer Science and Engineering student at Mangalam College of Engineering. My goal is to become an AI and machine learning engineer.</p>
+        <p>I like working in Python. I use NumPy and pandas to explore and prepare data, and PyTorch to learn how models are built and trained. My browser projects give me a place to experiment with computer vision and interactive interfaces.</p>
+        <ul class="skills" aria-label="Technical skills">
+          <li>Python</li><li>NumPy</li><li>pandas</li><li>PyTorch</li>
+        </ul>
         <div class="portrait-controls" hidden>
-          <p class="look-name" aria-live="off">Terminal mode</p>
           <div class="control-row">
-            <button type="button" class="paper-button next-look">Change the portrait</button>
+            <button type="button" class="paper-button next-look" aria-pressed="false">Change portrait lighting</button>
             <button type="button" class="text-button portrait-motion">Pause animation</button>
           </div>
         </div>
@@ -104,21 +94,28 @@
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="shell contact-inner">
         <h2 id="contact-title">Let’s connect.</h2>
-        <div class="circuit" hidden data-step="0">
-          <div class="circuit-board" aria-hidden="true">
-            <i class="socket socket-a"></i><i class="socket socket-b"></i><i class="socket socket-c"></i>
-            <span class="trace trace-a"></span><span class="trace trace-b"></span>
-            <span class="chip">SL</span>
-          </div>
-          <div class="control-row circuit-controls">
-            <button type="button" class="paper-button circuit-button">Power the circuit</button>
-            <span class="circuit-status" role="status">0 of 3 lights on</span>
-          </div>
-        </div>
         <p>Have something we could build together? Send me a message.</p>
         <div class="contact-links">
           <a href="https://www.linkedin.com/in/sreejith-l-b655a9426/">LinkedIn</a>
           <a href="https://github.com/lsreejith443-gif">GitHub</a>
+        </div>
+        <div class="model-lab" hidden>
+          <div class="model-copy">
+            <h3>Train a tiny model</h3>
+            <p>See gradient descent fit a line to five sample points. Try a different learning rate and compare the loss.</p>
+            <form class="model-controls">
+              <label>Learning rate
+                <select class="learning-rate">
+                  <option value="0.03">0.03</option>
+                  <option value="0.12" selected>0.12</option>
+                  <option value="0.32">0.32</option>
+                </select>
+              </label>
+              <button type="submit" class="paper-button train-button">Train model</button>
+            </form>
+            <p class="model-status" role="status">Ready to train.</p>
+          </div>
+          <canvas class="model-plot" width="640" height="390" role="img" aria-label="Scatter plot of five sample points and a fitted line"></canvas>
         </div>
       </div>
     </section>
