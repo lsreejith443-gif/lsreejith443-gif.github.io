@@ -92,6 +92,98 @@ reducedMotion.addEventListener("change", typeIntroduction);
 typeIntroduction();
 
 const motionToggle = document.querySelector(".motion-toggle");
+const desktopWheel = matchMedia("(min-width: 760px) and (hover: hover) and (pointer: fine)");
+const scrollSections = Array.from(document.querySelectorAll("main > section"));
+const header = document.querySelector(".site-head");
+let scrollFrame = 0;
+let scrollGoal = 0;
+let lastWheel = -Infinity;
+let lastScrollFrame = 0;
+let wheelDirection = 0;
+let scrollGate;
+
+function stopWeightedScroll() {
+  cancelAnimationFrame(scrollFrame);
+  scrollFrame = 0;
+  lastWheel = -Infinity;
+  scrollGate = null;
+}
+
+function findSectionGate(y, direction, limit) {
+  const headerHeight = header.offsetHeight;
+  const stops = scrollSections.map((section, index) => index === 0 ? 0 :
+    Math.min(limit, Math.max(0, section.getBoundingClientRect().top + y - headerHeight)));
+  const index = stops.findIndex((stop) => Math.abs(stop - y) <= 14);
+  const from = stops[index];
+  const to = stops[index + direction];
+  const distance = Math.abs(to - from);
+  if (index < 0 || distance < 65 || distance > innerHeight * 1.14 || !Number.isFinite(distance)) return null;
+  return { from, to, pressure: 0, released: false };
+}
+
+function easeScroll(now) {
+  const idle = now - lastWheel > 180;
+  if (idle && scrollGate && !scrollGate.released) {
+    scrollGoal = scrollGate.from;
+    scrollGate = null;
+  }
+  const elapsed = Math.min(33, now - lastScrollFrame);
+  lastScrollFrame = now;
+  const distance = scrollGoal - scrollY;
+  if (Math.abs(distance) > 1) {
+    const shift = Math.sign(distance) * Math.max(1, Math.abs(distance) * (1 - Math.exp(-elapsed / 96)));
+    window.scrollTo({ top: scrollY + shift, behavior: "instant" });
+  } else {
+    window.scrollTo({ top: scrollGoal, behavior: "instant" });
+  }
+  scrollFrame = Math.abs(distance) > 1 || !idle ? requestAnimationFrame(easeScroll) : 0;
+}
+
+function weightedWheel(event) {
+  if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.shiftKey ||
+      Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
+      event.target.closest?.("input, select, textarea, [contenteditable]")) return;
+  const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
+  const delta = event.deltaY * multiplier;
+  const direction = Math.sign(delta);
+  const limit = document.documentElement.scrollHeight - innerHeight;
+  if ((scrollY <= 0 && direction < 0) || (scrollY >= limit - 1 && direction > 0)) return;
+  event.preventDefault();
+  const now = performance.now();
+  if (now - lastWheel > 220 || direction !== wheelDirection) {
+    scrollGoal = scrollY;
+    scrollGate = findSectionGate(scrollY, direction, limit);
+  }
+  lastWheel = now;
+  wheelDirection = direction;
+  if (scrollGate) {
+    scrollGate.pressure += Math.abs(delta);
+    scrollGate.released = scrollGate.pressure >= 76;
+    scrollGoal = scrollGate.released ? scrollGate.to : scrollGate.from + direction * scrollGate.pressure * .15;
+  } else {
+    scrollGoal = Math.max(0, Math.min(limit, scrollGoal + delta * .86));
+  }
+  if (!scrollFrame) {
+    lastScrollFrame = now;
+    scrollFrame = requestAnimationFrame(easeScroll);
+  }
+}
+
+function syncWeightedScroll() {
+  if (desktopWheel.matches && !reducedMotion.matches && !motionPaused) {
+    window.addEventListener("wheel", weightedWheel, { passive: false });
+  } else {
+    window.removeEventListener("wheel", weightedWheel);
+    stopWeightedScroll();
+  }
+}
+
+desktopWheel.addEventListener("change", syncWeightedScroll);
+window.addEventListener("pointerdown", stopWeightedScroll, { passive: true });
+window.addEventListener("keydown", stopWeightedScroll);
+window.addEventListener("hashchange", stopWeightedScroll);
+syncWeightedScroll();
+
 const motionObserver = new IntersectionObserver((entries) => {
   for (const entry of entries) entry.target.classList.toggle("in-view", entry.isIntersecting);
 }, { threshold: .12 });
@@ -107,9 +199,11 @@ motionToggle.addEventListener("click", () => {
   motionToggle.setAttribute("aria-pressed", String(motionPaused));
   startWave();
   typeIntroduction();
+  syncWeightedScroll();
 });
 reducedMotion.addEventListener("change", () => {
   motionToggle.hidden = reducedMotion.matches;
+  syncWeightedScroll();
 });
 
 const lab = document.querySelector(".model-lab");
@@ -119,7 +213,12 @@ const rate = lab.querySelector(".learning-rate");
 const controls = lab.querySelector(".model-controls");
 const trainButton = lab.querySelector(".train-button");
 const status = lab.querySelector(".model-status");
+const stepSlider = lab.querySelector(".model-step");
+const stepValue = lab.querySelector(".step-value");
+const lossValue = lab.querySelector(".model-loss");
 const samples = [[-2, -3.1], [-1, -.9], [0, 1.5], [1, 2.5], [2, 5.2]];
+const steps = Number(stepSlider.max);
+let history = [[0, 0]];
 const xPixel = (x) => graph.width / 2 + x * 101;
 const yPixel = (y) => 226 - y * 32;
 
@@ -157,20 +256,21 @@ function loss(slope, intercept) {
   return samples.reduce((sum, [x, y]) => sum + (slope * x + intercept - y) ** 2, 0) / samples.length;
 }
 
-controls.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const learningRate = Number(rate.value);
-  const steps = 18;
-  let step = 0;
+function showModelStep(step) {
+  const [slope, intercept] = history[step];
+  paintModel(slope, intercept);
+  stepSlider.value = String(step);
+  stepValue.textContent = step + " / " + steps;
+  lossValue.textContent = loss(slope, intercept).toFixed(2);
+  graph.setAttribute("aria-label", "Sample points and fitted line at step " + step +
+    ", with slope " + slope.toFixed(2) + " and intercept " + intercept.toFixed(2));
+}
+
+function fitHistory(learningRate) {
+  const run = [[0, 0]];
   let slope = 0;
   let intercept = 0;
-  const initialLoss = loss(slope, intercept);
-  const animate = !reducedMotion.matches;
-  trainButton.disabled = true;
-  rate.disabled = true;
-  status.textContent = "Training…";
-
-  function updateModel() {
+  for (let step = 1; step <= steps; step += 1) {
     let slopeGradient = 0;
     let interceptGradient = 0;
     for (const [x, y] of samples) {
@@ -180,35 +280,43 @@ controls.addEventListener("submit", (event) => {
     }
     slope -= learningRate * (2 * slopeGradient / samples.length);
     intercept -= learningRate * (2 * interceptGradient / samples.length);
-    step += 1;
+    run.push([slope, intercept]);
   }
+  return run;
+}
 
-  function train() {
-    updateModel();
-    paintModel(slope, intercept);
+stepSlider.addEventListener("input", () => {
+  const step = Number(stepSlider.value);
+  showModelStep(step);
+  status.textContent = "Step " + step + ". Mean squared error " + lossValue.textContent;
+});
+
+controls.addEventListener("submit", (event) => {
+  event.preventDefault();
+  history = fitHistory(Number(rate.value));
+  trainButton.disabled = true;
+  rate.disabled = true;
+  stepSlider.disabled = true;
+  status.textContent = "Training…";
+  let step = 0;
+
+  function showNextStep() {
+    if (reducedMotion.matches || motionPaused) step = steps;
+    showModelStep(step);
     if (step < steps) {
-      setTimeout(train, 45);
+      step += 1;
+      setTimeout(showNextStep, 62);
       return;
     }
-    finishTraining();
-  }
-
-  function finishTraining() {
-    const finalLoss = loss(slope, intercept);
-    status.textContent = "Loss after " + steps + " steps: " + initialLoss.toFixed(2) + " → " + finalLoss.toFixed(2);
-    graph.setAttribute("aria-label", "Fitted line with slope " + slope.toFixed(2) + " and intercept " + intercept.toFixed(2));
+    status.textContent = "Training complete. Mean squared error fell from " +
+      loss(...history[0]).toFixed(2) + " to " + lossValue.textContent + ". Use the step slider to replay the fit.";
     trainButton.disabled = false;
     rate.disabled = false;
+    stepSlider.disabled = false;
   }
 
-  if (animate) {
-    train();
-  } else {
-    while (step < steps) updateModel();
-    paintModel(slope, intercept);
-    finishTraining();
-  }
+  showNextStep();
 });
 
 lab.hidden = false;
-paintModel(0, 0);
+showModelStep(0);
