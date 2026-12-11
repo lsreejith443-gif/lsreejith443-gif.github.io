@@ -3,123 +3,127 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f3ee">
-  <meta name="description" content="Sreejith L’s portfolio. Explore Virtual Try-On, Ruby Reverie, and Candle Light.">
-  <title>Sreejith L | Developer Portfolio</title>
+  <meta name="theme-color" content="#fbfaf6">
+  <meta name="description" content="Sreejith L’s web workshop. Explore Virtual Try-On, Ruby Reverie, and Candle Light.">
+  <title>Sreejith L | Web Workshop</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-head shell" id="top">
-    <a class="wordmark" href="#top" aria-label="Sreejith L, home"><img src="./assets/mark.svg" alt="" width="36" height="36"> Sreejith L</a>
+  <header class="site-head">
+    <a class="wordmark" href="#top" aria-label="Sreejith L, home"><img src="./assets/mark.svg" alt="" width="34" height="34"><span>Sreejith L</span></a>
     <nav aria-label="Main navigation">
-      <a href="#work">Work</a>
+      <a href="#work">Projects</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </nav>
   </header>
   <main id="main">
-    <section class="hero shell" aria-labelledby="hello">
-      <div class="hero-copy">
-        <h1 id="hello">Hi, I’m<br>Sreejith<span>.</span></h1>
-        <p>I’m a computer science student in Kottayam. I build things for the browser, from a virtual fitting room to a candle you can switch on.</p>
-        <a class="action" href="#work">Explore my projects <span aria-hidden="true">↓</span></a>
-      </div>
+    <section class="hero" id="top" aria-labelledby="hello">
       <figure class="bench">
-        <img class="bench-art" src="./assets/workbench.png" width="1536" height="1024" alt="A paper-cut illustration of a blue laptop, a notebook, a cable and small electronics tools." fetchpriority="high">
-        <figcaption>My workbench</figcaption>
+        <div class="bench-picture">
+          <img class="bench-art" src="./assets/workbench.png" width="1536" height="1024" alt="A cut-paper workbench with a blue laptop, a notebook and electronics tools." fetchpriority="high">
+          <i class="terminal-light" aria-hidden="true"></i>
+        </div>
+        <button class="bench-switch" type="button" aria-pressed="false" hidden>Desk light</button>
       </figure>
+      <div class="hero-copy">
+        <h1 id="hello">Hello, I’m Sreejith.</h1>
+        <p>Computer science student in Kottayam. Welcome to my web workshop.</p>
+      </div>
+      <a class="section-jump" href="#work" aria-label="Explore projects"><span aria-hidden="true">⌄</span></a>
     </section>
     <section class="work" id="work" aria-labelledby="work-title">
       <div class="shell">
-        <div class="work-heading">
-          <h2 id="work-title">On the bench</h2>
-          <p>Three browser projects, each built around something you can do.</p>
-        </div>
+        <header class="section-head">
+          <h2 id="work-title">On the pinboard</h2>
+          <p>Open a print to see how each project works.</p>
+        </header>
         <div class="projects">
           <article class="project project-fit">
-            <div class="study fit-study" aria-hidden="true">
-              <div class="viewfinder"><i></i><i></i><i></i><i></i><div class="garment"></div></div>
-              <div class="fit-strip"><span></span><span></span><span></span></div>
-            </div>
-            <div class="project-body">
-              <p class="medium">Camera &amp; Canvas</p>
-              <h3>Virtual Try-On</h3>
-              <p>Upload a garment photo and position it over a live camera feed. Resize or flip the overlay, then save a snapshot.</p>
-              <details>
-                <summary>How it works</summary>
-                <p>The interface pairs a canvas viewfinder with an upload tray and fit controls. You can drag the garment to adjust its position and reset the fit to start again.</p>
-              </details>
-              <div class="project-links">
-                <a class="source" href="https://lsreejith443-gif.github.io/virtual-try-on/">Live demo</a>
-                <a class="source" href="https://github.com/lsreejith443-gif/virtual-try-on">Source code</a>
+            <a class="print" href="./projects/virtual-try-on.html" aria-labelledby="fit-title">
+              <div class="study fit-study" aria-hidden="true">
+                <div class="viewfinder"><span class="fit-rec">Live</span><div class="garment"></div><span class="fit-scale"></span></div>
+                <div class="fit-strip"><span></span><span></span><span></span></div>
               </div>
-            </div>
+              <h3 id="fit-title">Virtual Try-On</h3>
+              <span class="print-type">Camera &amp; Canvas</span>
+            </a>
           </article>
           <article class="project project-rose">
-            <div class="study rose-study" aria-hidden="true">
-              <div class="gem"><i></i><i></i><i></i></div>
-            </div>
-            <div class="project-body">
-              <p class="medium">Interactive storytelling</p>
-              <h3>Ruby Reverie</h3>
-              <p>An illustrated glass rose opens to reveal a letter. The project experiments with timing, light and how an interaction can build anticipation.</p>
-              <details>
-                <summary>How it works</summary>
-                <p>The reveal combines a canvas scene, CSS transitions and an HTML dialog. The interface also includes a lighter rendering path for phones and respects reduced-motion preferences.</p>
-              </details>
-              <div class="project-links">
-                <a class="source" href="https://lsreejith443-gif.github.io/ROSELOVE/">Live demo</a>
-                <a class="source" href="https://github.com/lsreejith443-gif/ROSELOVE">Source code</a>
+            <a class="print" href="./projects/ruby-reverie.html" aria-labelledby="rose-title">
+              <div class="study rose-study" aria-hidden="true">
+                <div class="petals"><span></span><span></span><span></span></div>
+                <span class="rose-stem"></span>
               </div>
-            </div>
+              <h3 id="rose-title">Ruby Reverie</h3>
+              <span class="print-type">Interactive storytelling</span>
+            </a>
           </article>
           <article class="project project-candle">
-            <div class="study candle-study" aria-label="Interactive Candle Light preview">
-              <div class="candle-art" aria-hidden="true"><div class="flame"></div><div class="wick"></div><div class="wax"></div></div>
-              <button class="light-button" type="button" aria-pressed="false" hidden>Light the candle</button>
-            </div>
-            <div class="project-body">
-              <p class="medium">CSS &amp; JavaScript</p>
-              <h3>Candle Light</h3>
-              <p>A small experiment in state and feedback. Try the switch here to see how a single click changes the scene.</p>
-              <details>
-                <summary>How it works</summary>
-                <p>CSS draws the candle and flame. JavaScript toggles the flame and updates the button to show what the next click will do.</p>
-              </details>
-              <div class="project-links">
-                <a class="source" href="https://lsreejith443-gif.github.io/candle-on-off/">Live demo</a>
-                <a class="source" href="https://github.com/lsreejith443-gif/candle-on-off">Source code</a>
+            <a class="print" href="./projects/candle-light.html" aria-labelledby="candle-title">
+              <div class="study candle-study" aria-hidden="true">
+                <div class="candle-art"><div class="flame"></div><div class="wick"></div><div class="wax"></div></div>
               </div>
-            </div>
+              <h3 id="candle-title">Candle Light</h3>
+              <span class="print-type">CSS &amp; JavaScript</span>
+            </a>
           </article>
         </div>
+        <a class="section-jump" href="#about" aria-label="Meet Sreejith"><span aria-hidden="true">⌄</span></a>
       </div>
     </section>
     <section class="about shell" id="about" aria-labelledby="about-title">
       <figure class="portrait">
-        <img src="https://avatars.githubusercontent.com/u/307894641?v=4&amp;s=440" alt="Sreejith L’s GitHub profile photo" width="260" height="260" loading="lazy">
+        <div class="portrait-window" data-look="terminal">
+          <img src="./assets/sreejith.jpg" alt="Portrait of Sreejith L" width="480" height="480" loading="lazy">
+          <div class="portrait-stickers" aria-hidden="true">
+            <div class="sticker sticker-terminal"><i></i><i></i></div>
+            <div class="sticker sticker-antenna"><i></i><i></i><b>?</b></div>
+            <div class="sticker sticker-pixels"><i></i><i></i><i></i></div>
+          </div>
+        </div>
         <figcaption>Kottayam, Kerala</figcaption>
       </figure>
-      <div>
-        <h2 id="about-title">A bit about me</h2>
-        <p>I’m studying computer science and engineering at Mangalam College of Engineering. I’m interested in Python and use browser projects to practice building interfaces people can try for themselves.</p>
-        <p>My GitHub has the source for each project if you’d like to see how it was put together.</p>
-        <a class="source" href="https://github.com/lsreejith443-gif">Visit my GitHub</a>
+      <div class="about-copy">
+        <h2 id="about-title">A bit about me.</h2>
+        <p>I’m studying Computer Science and Engineering at Mangalam College of Engineering. I’m interested in Python, and I build for the browser to see what happens when you put a small idea in someone’s hands.</p>
+        <p>Sometimes that means working with a live camera feed. Sometimes it’s as simple as finding the right moment for a rose to open or a flame to appear.</p>
+        <div class="portrait-controls" hidden>
+          <p class="look-name" aria-live="off">Terminal mode</p>
+          <div class="control-row">
+            <button type="button" class="paper-button next-look">Change the portrait</button>
+            <button type="button" class="text-button portrait-motion">Pause animation</button>
+          </div>
+        </div>
+        <a class="plain-link" href="https://github.com/lsreejith443-gif">Find me on GitHub</a>
       </div>
+      <a class="section-jump" href="#contact" aria-label="Continue to contact"><span aria-hidden="true">⌄</span></a>
     </section>
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="shell contact-inner">
-        <div>
-          <h2 id="contact-title">Say hello.</h2>
-          <p>Have a project in mind? Send me a message on LinkedIn.</p>
+        <h2 id="contact-title">Let’s connect.</h2>
+        <div class="circuit" hidden data-step="0">
+          <div class="circuit-board" aria-hidden="true">
+            <i class="socket socket-a"></i><i class="socket socket-b"></i><i class="socket socket-c"></i>
+            <span class="trace trace-a"></span><span class="trace trace-b"></span>
+            <span class="chip">SL</span>
+          </div>
+          <div class="control-row circuit-controls">
+            <button type="button" class="paper-button circuit-button">Power the circuit</button>
+            <span class="circuit-status" role="status">0 of 3 lights on</span>
+          </div>
         </div>
-        <a class="action" href="https://www.linkedin.com/in/sreejith-l-b655a9426/">Connect on LinkedIn</a>
+        <p>Have something we could build together? Send me a message.</p>
+        <div class="contact-links">
+          <a href="https://www.linkedin.com/in/sreejith-l-b655a9426/">LinkedIn</a>
+          <a href="https://github.com/lsreejith443-gif">GitHub</a>
+        </div>
       </div>
     </section>
   </main>
-  <footer class="shell site-foot">
+  <footer class="site-foot shell">
     <small>© Sreejith L</small>
     <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
   </footer>
