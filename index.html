@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ee">
+  <meta name="description" content="Sreejith L’s portfolio. Explore Virtual Try-On, Ruby Reverie, and Candle Light.">
+  <title>Sreejith L | Developer Portfolio</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head shell" id="top">
+    <a class="wordmark" href="#top" aria-label="Sreejith L, home"><img src="./assets/mark.svg" alt="" width="36" height="36"> Sreejith L</a>
+    <nav aria-label="Main navigation">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero shell" aria-labelledby="hello">
+      <div class="hero-copy">
+        <h1 id="hello">Hi, I’m<br>Sreejith<span>.</span></h1>
+        <p>I’m a computer science student in Kottayam. I build things for the browser, from a virtual fitting room to a candle you can switch on.</p>
+        <a class="action" href="#work">Explore my projects <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="bench">
+        <img class="bench-art" src="./assets/workbench.png" width="1536" height="1024" alt="A paper-cut illustration of a blue laptop, a notebook, a cable and small electronics tools." fetchpriority="high">
+        <figcaption>My workbench</figcaption>
+      </figure>
+    </section>
+    <section class="work" id="work" aria-labelledby="work-title">
+      <div class="shell">
+        <div class="work-heading">
+          <h2 id="work-title">On the bench</h2>
+          <p>Three browser projects, each built around something you can do.</p>
+        </div>
+        <div class="projects">
+          <article class="project project-fit">
+            <div class="study fit-study" aria-hidden="true">
+              <div class="viewfinder"><i></i><i></i><i></i><i></i><div class="garment"></div></div>
+              <div class="fit-strip"><span></span><span></span><span></span></div>
+            </div>
+            <div class="project-body">
+              <p class="medium">Camera &amp; Canvas</p>
+              <h3>Virtual Try-On</h3>
+              <p>Upload a garment photo and position it over a live camera feed. Resize or flip the overlay, then save a snapshot.</p>
+              <details>
+                <summary>How it works</summary>
+                <p>The interface pairs a canvas viewfinder with an upload tray and fit controls. You can drag the garment to adjust its position and reset the fit to start again.</p>
+              </details>
+              <div class="project-links">
+                <a class="source" href="https://lsreejith443-gif.github.io/virtual-try-on/">Live demo</a>
+                <a class="source" href="https://github.com/lsreejith443-gif/virtual-try-on">Source code</a>
+              </div>
+            </div>
+          </article>
+          <article class="project project-rose">
+            <div class="study rose-study" aria-hidden="true">
+              <div class="gem"><i></i><i></i><i></i></div>
+            </div>
+            <div class="project-body">
+              <p class="medium">Interactive storytelling</p>
+              <h3>Ruby Reverie</h3>
+              <p>An illustrated glass rose opens to reveal a letter. The project experiments with timing, light and how an interaction can build anticipation.</p>
+              <details>
+                <summary>How it works</summary>
+                <p>The reveal combines a canvas scene, CSS transitions and an HTML dialog. The interface also includes a lighter rendering path for phones and respects reduced-motion preferences.</p>
+              </details>
+              <div class="project-links">
+                <a class="source" href="https://lsreejith443-gif.github.io/ROSELOVE/">Live demo</a>
+                <a class="source" href="https://github.com/lsreejith443-gif/ROSELOVE">Source code</a>
+              </div>
+            </div>
+          </article>
+          <article class="project project-candle">
+            <div class="study candle-study" aria-label="Interactive Candle Light preview">
+              <div class="candle-art" aria-hidden="true"><div class="flame"></div><div class="wick"></div><div class="wax"></div></div>
+              <button class="light-button" type="button" aria-pressed="false" hidden>Light the candle</button>
+            </div>
+            <div class="project-body">
+              <p class="medium">CSS &amp; JavaScript</p>
+              <h3>Candle Light</h3>
+              <p>A small experiment in state and feedback. Try the switch here to see how a single click changes the scene.</p>
+              <details>
+                <summary>How it works</summary>
+                <p>CSS draws the candle and flame. JavaScript toggles the flame and updates the button to show what the next click will do.</p>
+              </details>
+              <div class="project-links">
+                <a class="source" href="https://lsreejith443-gif.github.io/candle-on-off/">Live demo</a>
+                <a class="source" href="https://github.com/lsreejith443-gif/candle-on-off">Source code</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="about shell" id="about" aria-labelledby="about-title">
+      <figure class="portrait">
+        <img src="https://avatars.githubusercontent.com/u/307894641?v=4&amp;s=440" alt="Sreejith L’s GitHub profile photo" width="260" height="260" loading="lazy">
+        <figcaption>Kottayam, Kerala</figcaption>
+      </figure>
+      <div>
+        <h2 id="about-title">A bit about me</h2>
+        <p>I’m studying computer science and engineering at Mangalam College of Engineering. I’m interested in Python and use browser projects to practice building interfaces people can try for themselves.</p>
+        <p>My GitHub has the source for each project if you’d like to see how it was put together.</p>
+        <a class="source" href="https://github.com/lsreejith443-gif">Visit my GitHub</a>
+      </div>
+    </section>
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="shell contact-inner">
+        <div>
+          <h2 id="contact-title">Say hello.</h2>
+          <p>Have a project in mind? Send me a message on LinkedIn.</p>
+        </div>
+        <a class="action" href="https://www.linkedin.com/in/sreejith-l-b655a9426/">Connect on LinkedIn</a>
+      </div>
+    </section>
+  </main>
+  <footer class="shell site-foot">
+    <small>© Sreejith L</small>
+    <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  </footer>
+  <script src="./script.js" defer></script>
+</body>
+</html>
