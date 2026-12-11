@@ -26,6 +26,7 @@
         <button class="bench-picture" type="button" aria-label="Toggle darkroom" aria-pressed="false">
           <img class="bench-art" src="./assets/workbench.png" width="1536" height="1024" alt="" fetchpriority="high">
         </button>
+        <div class="bench-flyer" aria-hidden="true"><img src="./assets/paper-swallow.png" alt="" width="300" height="300"></div>
       </figure>
       <div class="hero-copy">
         <h1 id="hello"><span class="visually-hidden">Hello, I’m Sreejith.</span><span class="typed-intro" aria-hidden="true">Hello, I’m Sreejith.</span></h1>
@@ -67,11 +68,11 @@
     </section>
     <section class="about shell" id="about" aria-labelledby="about-title">
       <figure class="portrait">
-        <button type="button" class="portrait-window" aria-label="Replay the portrait’s photo filters">
+        <div class="portrait-window">
           <img class="portrait-original" src="./assets/sreejith.jpg" alt="Portrait of Sreejith L" width="460" height="460" loading="lazy">
-          <img class="portrait-filter" src="./assets/sreejith-goggles.jpg" alt="" width="720" height="720" loading="lazy">
-          <img class="portrait-filter" src="./assets/sreejith-paper-hat.jpg" alt="" width="720" height="720" loading="lazy">
-        </button>
+          <div class="portrait-flyer portrait-flyer-bird" aria-hidden="true"><img src="./assets/paper-swallow.png" alt="" width="300" height="300" loading="lazy"></div>
+          <div class="portrait-flyer portrait-flyer-meteor" aria-hidden="true"><img src="./assets/paper-meteor.png" alt="" width="300" height="300" loading="lazy"></div>
+        </div>
         <figcaption>Kottayam, Kerala</figcaption>
       </figure>
       <div class="about-copy">
@@ -120,6 +121,7 @@
   </main>
   <footer class="site-foot shell">
     <small>© Sreejith L</small>
+    <button class="motion-toggle" type="button" aria-pressed="false" hidden>Pause motion</button>
     <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
   </footer>
   <script src="./script.js" defer></script>
