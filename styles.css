@@ -183,7 +183,6 @@ h3 { line-height: 1.2; }
   clip-path: polygon(0.3% 0.5%, 9% 0.2%, 17% 0.6%, 29% 0.1%, 36% 0.4%, 58% 0%, 72% 0.35%, 86% 0.08%, 99.7% 0.45%, 99.4% 17%, 99.85% 25%, 99.56% 42%, 100% 62%, 99.5% 74%, 99.9% 100%, 87% 99.6%, 74% 99.8%, 63% 99.3%, 47% 100%, 30% 99.6%, 12% 100%, 0.25% 99.63%, 0.7% 89%, 0.08% 75%, 0.52% 61%, 0% 44%, 0.37% 31%, 0% 17%);
 }
 .portrait-window img { width: 100%; height: auto; }
-.portrait-original { filter: grayscale(1) contrast(1.07); }
 .portrait figcaption { padding: .65rem .35rem .2rem; color: #444756; font: .86rem var(--mono); text-align: center; }
 .about-copy > p { margin-top: 1rem; max-width: 57ch; }
 .look-name { font: 700 .86rem var(--mono); color: var(--blue); margin-bottom: .5rem; }
@@ -372,29 +371,15 @@ h3 { line-height: 1.2; }
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 280ms; animation-timing-function: ease-in-out; }
 
-.portrait-window .portrait-variation {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  filter: grayscale(1);
-}
 .motion-toggle { padding: .3rem .45rem; border: 0; background: transparent; text-decoration: underline; text-underline-offset: .2em; font-size: .82rem; cursor: pointer; }
 .motion-toggle[aria-pressed="true"] { color: var(--rust); }
 
 .bench.in-view .bench-picture { animation: workbench-arrival 6.2s ease-in-out infinite; }
 .project.in-view .print { animation: print-sway var(--swing) var(--phase) ease-in-out infinite; }
-.portrait-window.in-view .portrait-side { animation: portrait-dissolve 10.8s ease-in-out infinite; }
-.portrait-window.in-view .portrait-studio { animation: portrait-dissolve 10.8s 3.6s ease-in-out infinite; }
 
 @keyframes print-sway {
   0%, 100% { rotate: -1.8deg; }
   53% { rotate: 1.9deg; }
-}
-@keyframes portrait-dissolve {
-  0%, 14%, 48%, 100% { opacity: 0; }
-  19%, 43% { opacity: 1; }
 }
 
 .project.in-view .print:focus-visible { animation-play-state: paused; }
@@ -405,11 +390,9 @@ h3 { line-height: 1.2; }
 html.motion-paused::view-transition-old(root), html.motion-paused::view-transition-new(root) { animation: none; }
 .motion-paused .bench-mono { transition: none; }
 .motion-paused .bench.in-view .bench-picture,
-.motion-paused .project.in-view .print,
-.motion-paused .portrait-window.in-view .portrait-variation { animation: none; }
+.motion-paused .project.in-view .print { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .bench.in-view .bench-picture,
   .project.in-view .print,
-  .portrait-window.in-view .portrait-variation,
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }

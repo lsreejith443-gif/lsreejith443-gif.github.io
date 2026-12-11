@@ -198,7 +198,7 @@ const motionObserver = new IntersectionObserver((entries) => {
   for (const entry of entries) entry.target.classList.toggle("in-view", entry.isIntersecting);
 }, { threshold: .12 });
 
-for (const stage of document.querySelectorAll(".bench, .project, .portrait-window")) {
+for (const stage of document.querySelectorAll(".bench, .project")) {
   motionObserver.observe(stage);
 }
 
