@@ -1,6 +1,6 @@
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const bench = document.querySelector(".bench");
-const benchSwitch = bench.querySelector(".bench-switch");
+const benchPicture = bench.querySelector(".bench-picture");
 const wave = bench.querySelector(".bench-wave");
 const waveContext = wave.getContext("2d");
 let waveFrame = 0;
@@ -37,61 +37,98 @@ function startWave() {
   waveFrame = requestAnimationFrame(animate);
 }
 
-benchSwitch.hidden = false;
-benchSwitch.addEventListener("click", () => {
+benchPicture.addEventListener("click", () => {
   const darkroom = document.body.classList.toggle("darkroom");
-  benchSwitch.setAttribute("aria-pressed", String(darkroom));
+  benchPicture.setAttribute("aria-pressed", String(darkroom));
   startWave();
+  typeIntroduction();
 });
-bench.querySelector(".bench-art").addEventListener("click", () => benchSwitch.click());
 bench.addEventListener("pointerenter", (event) => {
   if (event.pointerType === "mouse") startWave();
 });
 reducedMotion.addEventListener("change", startWave);
 startWave();
 
-const portrait = document.querySelector(".portrait-window");
-const portraitControls = document.querySelector(".portrait-controls");
-const nextLook = portraitControls.querySelector(".next-look");
-const motionButton = portraitControls.querySelector(".portrait-motion");
-let portraitTimer;
-let portraitInView = false;
-let portraitPaused = reducedMotion.matches;
+const typedIntro = document.querySelector(".typed-intro");
+const introduction = typedIntro.textContent;
+let typingTimer;
 
-function changePortrait() {
-  const dark = portrait.classList.toggle("is-night");
-  nextLook.setAttribute("aria-pressed", String(dark));
-}
-
-function syncPortrait() {
-  clearInterval(portraitTimer);
-  motionButton.textContent = portraitPaused ? "Play portrait animation" : "Pause portrait animation";
-  if (!portraitPaused && portraitInView && !document.hidden) {
-    portraitTimer = setInterval(changePortrait, 4200);
+function typeIntroduction() {
+  clearTimeout(typingTimer);
+  if (reducedMotion.matches) {
+    typedIntro.textContent = introduction;
+    typedIntro.classList.remove("is-typing");
+    return;
   }
+
+  typedIntro.classList.add("is-typing");
+  typedIntro.textContent = "";
+  let length = 0;
+  const phases = [
+    { target: introduction.length, delay: 58, hold: 720 },
+    { target: 0, delay: 31, hold: 160 },
+    { target: introduction.length, delay: 58, hold: 250 },
+  ];
+  let phaseIndex = 0;
+  function step() {
+    const phase = phases[phaseIndex];
+    if (!phase) {
+      typedIntro.classList.remove("is-typing");
+      return;
+    }
+    if (length === phase.target) {
+      phaseIndex += 1;
+      typingTimer = setTimeout(step, phase.hold);
+      return;
+    }
+    length += Math.sign(phase.target - length);
+    typedIntro.textContent = introduction.slice(0, length);
+    typingTimer = setTimeout(step, phase.delay);
+  }
+  typingTimer = setTimeout(step, 130);
+}
+reducedMotion.addEventListener("change", typeIntroduction);
+typeIntroduction();
+
+const portrait = document.querySelector(".portrait-window");
+const filters = Array.from(portrait.querySelectorAll(".portrait-filter"));
+let portraitFrame = -1;
+let portraitTimers = [];
+
+function showPortraitFrame(index) {
+  portraitFrame = index;
+  filters.forEach((image, position) => image.classList.toggle("is-current", position === index));
 }
 
-portraitControls.hidden = false;
-nextLook.addEventListener("click", () => {
-  portraitPaused = true;
-  syncPortrait();
-  changePortrait();
+function replayPortrait() {
+  portraitTimers.forEach(clearTimeout);
+  if (reducedMotion.matches) {
+    showPortraitFrame((portraitFrame + 2) % (filters.length + 1) - 1);
+    return;
+  }
+  showPortraitFrame(0);
+  portraitTimers = [
+    setTimeout(() => showPortraitFrame(1), 1200),
+    setTimeout(() => showPortraitFrame(-1), 2550),
+  ];
+}
+
+portrait.addEventListener("click", replayPortrait);
+reducedMotion.addEventListener("change", () => {
+  portraitTimers.forEach(clearTimeout);
+  showPortraitFrame(-1);
 });
-motionButton.addEventListener("click", () => {
-  portraitPaused = !portraitPaused;
-  syncPortrait();
-});
-reducedMotion.addEventListener("change", (event) => {
-  portraitPaused = event.matches;
-  syncPortrait();
-});
-document.addEventListener("visibilitychange", syncPortrait);
 const portraitObserver = new IntersectionObserver(([entry]) => {
-  portraitInView = entry.isIntersecting;
-  syncPortrait();
+  if (!entry.isIntersecting || reducedMotion.matches) return;
+  portraitObserver.disconnect();
+  Promise.all(filters.map((filter) => filter.decode())).then(() => {
+    if (!reducedMotion.matches && portrait.getBoundingClientRect().bottom > 0 &&
+        portrait.getBoundingClientRect().top < innerHeight) {
+      portraitTimers.push(setTimeout(replayPortrait, 500));
+    }
+  }).catch(() => {});
 }, { threshold: .38 });
 portraitObserver.observe(portrait);
-syncPortrait();
 
 const lab = document.querySelector(".model-lab");
 const graph = lab.querySelector(".model-plot");

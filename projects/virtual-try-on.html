@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfaf6">
-  <meta name="description" content="A browser fitting room that layers an uploaded garment over a live camera feed.">
+  <meta name="description" content="A browser fitting room that combines image segmentation and pose tracking to overlay a garment on a live camera feed.">
   <title>Virtual Try-On | Sreejith L</title>
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css">
@@ -25,9 +25,9 @@
       <img class="project-capture case-capture" src="../assets/virtual-try-on.jpg" width="1080" height="1030" alt="Garment upload and fit controls in Virtual Try-On.">
       <article>
         <h1>Virtual Try-On</h1>
-        <p class="look-name">Camera &amp; Canvas</p>
-        <p>A browser fitting room that layers an uploaded garment over a live camera feed.</p>
-        <p>The canvas puts the camera and garment in one view. You can drag the garment into position, adjust its size, flip it, reset the fit, or save a snapshot.</p>
+        <p class="look-name">Image segmentation &amp; pose tracking</p>
+        <p>I built this to see how a segmentation model could work inside a website made with HTML, CSS, and JavaScript. The model separates an uploaded garment from its background.</p>
+        <p>MediaPipe tracks shoulders and hips on the live camera feed, and a canvas draws the garment over the body. You can reposition, resize, or flip it and save a snapshot.</p>
         <p>The live demo needs camera permission. Upload a garment image to start fitting.</p>
         <div class="case-links">
           <a class="plain-link" href="https://lsreejith443-gif.github.io/virtual-try-on/">Open live demo</a>

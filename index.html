@@ -23,13 +23,12 @@
     <section class="hero" id="top" aria-labelledby="hello">
       <figure class="bench">
         <canvas class="bench-wave" width="1080" height="250" aria-hidden="true"></canvas>
-        <div class="bench-picture">
-          <img class="bench-art" src="./assets/workbench.png" width="1536" height="1024" alt="A cut-paper workbench with a blue laptop, a notebook and electronics tools." fetchpriority="high">
-        </div>
-        <button class="bench-switch" type="button" aria-pressed="false" hidden><span>Darkroom mode</span><i aria-hidden="true"></i></button>
+        <button class="bench-picture" type="button" aria-label="Toggle darkroom" aria-pressed="false">
+          <img class="bench-art" src="./assets/workbench.png" width="1536" height="1024" alt="" fetchpriority="high">
+        </button>
       </figure>
       <div class="hero-copy">
-        <h1 id="hello">Hello, I’m Sreejith.</h1>
+        <h1 id="hello"><span class="visually-hidden">Hello, I’m Sreejith.</span><span class="typed-intro" aria-hidden="true">Hello, I’m Sreejith.</span></h1>
         <p>B.Tech Computer Science and Engineering student working toward a career in AI and machine learning.</p>
       </div>
       <a class="section-jump" href="#work" aria-label="Explore projects"><span aria-hidden="true">⌄</span></a>
@@ -45,21 +44,21 @@
             <a class="print" href="./projects/virtual-try-on.html" aria-labelledby="fit-title">
               <img class="project-capture tryon-capture" src="./assets/virtual-try-on.jpg" width="1080" height="1030" alt="The garment upload and fit controls in Virtual Try-On." loading="lazy">
               <h3 id="fit-title">Virtual Try-On</h3>
-              <span class="print-type">Camera &amp; Canvas</span>
+              <span class="print-type">Image segmentation &amp; pose tracking</span>
             </a>
           </article>
           <article class="project project-rose">
             <a class="print" href="./projects/ruby-reverie.html" aria-labelledby="rose-title">
               <img class="project-capture" src="./assets/ruby-reverie.jpg" width="1080" height="864" alt="The rendered glass rose on the Ruby Reverie home screen." loading="lazy">
               <h3 id="rose-title">Ruby Reverie</h3>
-              <span class="print-type">Interactive storytelling</span>
+              <span class="print-type">An interactive love letter</span>
             </a>
           </article>
           <article class="project project-candle">
             <a class="print" href="./projects/candle-light.html" aria-labelledby="candle-title">
               <img class="project-capture candle-capture" src="./assets/candle-light.jpg" width="1080" height="878" alt="The Candle Light demo with its flame on." loading="lazy">
               <h3 id="candle-title">Candle Light</h3>
-              <span class="print-type">CSS &amp; JavaScript</span>
+              <span class="print-type">GitHub Pages deployment</span>
             </a>
           </article>
         </div>
@@ -68,11 +67,12 @@
     </section>
     <section class="about shell" id="about" aria-labelledby="about-title">
       <figure class="portrait">
-        <div class="portrait-window">
+        <button type="button" class="portrait-window" aria-label="Replay the portrait’s photo filters">
           <img class="portrait-original" src="./assets/sreejith.jpg" alt="Portrait of Sreejith L" width="460" height="460" loading="lazy">
-          <img class="portrait-night" src="./assets/sreejith-screen-light.jpg" alt="" width="460" height="460" loading="lazy">
-        </div>
-        <figcaption>Vaikam, Kerala</figcaption>
+          <img class="portrait-filter" src="./assets/sreejith-goggles.jpg" alt="" width="720" height="720" loading="lazy">
+          <img class="portrait-filter" src="./assets/sreejith-paper-hat.jpg" alt="" width="720" height="720" loading="lazy">
+        </button>
+        <figcaption>Kottayam, Kerala</figcaption>
       </figure>
       <div class="about-copy">
         <h2 id="about-title">A bit about me.</h2>
@@ -82,12 +82,6 @@
           <li>Python</li><li>NumPy</li><li>pandas</li><li>PyTorch</li>
         </ul>
         <p class="learning-note">I completed <a href="https://www.linkedin.com/feed/update/urn:li:activity:7498018500297261057/">NASA Open Science Essentials</a> and earned the Microsoft Learn badge for <a href="https://www.linkedin.com/feed/update/urn:li:activity:7501955593088167938/">Introduction to generative AI and agents</a>.</p>
-        <div class="portrait-controls" hidden>
-          <div class="control-row">
-            <button type="button" class="paper-button next-look" aria-pressed="false">Change portrait lighting</button>
-            <button type="button" class="text-button portrait-motion">Pause animation</button>
-          </div>
-        </div>
         <a class="plain-link" href="https://github.com/lsreejith443-gif">Find me on GitHub</a>
       </div>
       <a class="section-jump" href="#contact" aria-label="Continue to contact"><span aria-hidden="true">⌄</span></a>
@@ -116,7 +110,10 @@
             </form>
             <p class="model-status" role="status">Ready to train.</p>
           </div>
-          <canvas class="model-plot" width="640" height="390" role="img" aria-label="Scatter plot of five sample points and a fitted line"></canvas>
+          <figure class="model-figure">
+            <canvas class="model-plot" width="640" height="390" role="img" aria-label="Scatter plot of five sample points and a fitted line"></canvas>
+            <figcaption><span class="sample-key">Sample points</span><span class="fit-key">Fitted line</span></figcaption>
+          </figure>
         </div>
       </div>
     </section>
