@@ -1,5 +1,6 @@
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const bench = document.querySelector(".bench");
+const hero = bench.closest(".hero");
 const benchPicture = bench.querySelector(".bench-picture");
 const wave = bench.querySelector(".bench-wave");
 const waveContext = wave.getContext("2d");
@@ -8,7 +9,7 @@ let motionPaused = false;
 
 function drawWave(time) {
   const { width, height } = wave;
-  const isDark = document.body.classList.contains("darkroom");
+  const isDark = hero.classList.contains("darkroom");
   waveContext.clearRect(0, 0, width, height);
   for (let band = 0; band < 5; band += 1) {
     waveContext.beginPath();
@@ -38,8 +39,17 @@ function startWave() {
   waveFrame = requestAnimationFrame(animate);
 }
 
-benchPicture.addEventListener("click", () => {
-  const darkroom = document.body.classList.toggle("darkroom");
+benchPicture.addEventListener("click", (event) => {
+  const bounds = benchPicture.getBoundingClientRect();
+  if (event.detail && bounds.width && bounds.height) {
+    const relative = (value, edge, size) => Math.max(0, Math.min(100, (value - edge) / size * 100)) + "%";
+    benchPicture.style.setProperty("--reveal-x", relative(event.clientX, bounds.left, bounds.width));
+    benchPicture.style.setProperty("--reveal-y", relative(event.clientY, bounds.top, bounds.height));
+  } else {
+    benchPicture.style.removeProperty("--reveal-x");
+    benchPicture.style.removeProperty("--reveal-y");
+  }
+  const darkroom = hero.classList.toggle("darkroom");
   benchPicture.setAttribute("aria-pressed", String(darkroom));
   startWave();
   typeIntroduction();

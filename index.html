@@ -7,7 +7,7 @@
   <meta name="description" content="Sreejith L, a computer science and engineering student in Kottayam working toward a career in AI and machine learning.">
   <title>Sreejith L | Web Workshop</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=a0f5ffe7ab">
+  <link rel="stylesheet" href="./styles.css?v=9b17647c95">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -25,9 +25,8 @@
         <canvas class="bench-wave" width="1080" height="250" aria-hidden="true"></canvas>
         <button class="bench-picture" type="button" aria-label="Toggle darkroom" aria-pressed="false">
           <img class="bench-art" src="./assets/workbench.png" width="1536" height="1024" alt="" fetchpriority="high">
+          <img class="bench-mono" src="./assets/workbench.png" width="1536" height="1024" alt="" aria-hidden="true">
         </button>
-        <div class="bench-flyer bench-flyer-bird" aria-hidden="true"><img src="./assets/paper-swallow.png" alt="" width="300" height="300"></div>
-        <div class="bench-flyer bench-flyer-meteor" aria-hidden="true"><img src="./assets/paper-meteor.png" alt="" width="300" height="300"></div>
       </figure>
       <div class="hero-copy">
         <h1 id="hello"><span class="visually-hidden">Hello, I’m Sreejith.</span><span class="typed-intro" aria-hidden="true">Hello, I’m Sreejith.</span></h1>
@@ -39,7 +38,6 @@
       <div class="shell">
         <header class="section-head">
           <h2 id="work-title">On the pinboard</h2>
-          <p>Open a print to see how each project works.</p>
         </header>
         <div class="projects">
           <article class="project project-fit">
@@ -71,31 +69,28 @@
       <figure class="portrait">
         <div class="portrait-window">
           <img class="portrait-original" src="./assets/sreejith.jpg" alt="Portrait of Sreejith L" width="460" height="460" loading="lazy">
-          <div class="portrait-flyer portrait-flyer-bird" aria-hidden="true"><img src="./assets/paper-swallow.png" alt="" width="300" height="300" loading="lazy"></div>
-          <div class="portrait-flyer portrait-flyer-meteor" aria-hidden="true"><img src="./assets/paper-meteor.png" alt="" width="300" height="300" loading="lazy"></div>
+          <img class="portrait-variation portrait-side" src="./assets/sreejith-side.jpg" alt="" aria-hidden="true" width="720" height="720" loading="lazy">
+          <img class="portrait-variation portrait-studio" src="./assets/sreejith-studio.jpg" alt="" aria-hidden="true" width="720" height="720" loading="lazy">
         </div>
         <figcaption>Kottayam, Kerala</figcaption>
       </figure>
       <div class="about-copy">
         <h2 id="about-title">A bit about me.</h2>
         <p>I’m pursuing a B.Tech in Computer Science and Engineering at Mangalam College of Engineering. My goal is to become an AI and machine learning engineer.</p>
-        <p>I like working in Python. I use NumPy and pandas to explore data, and PyTorch to learn how models are built and trained. I’m also exploring generative AI, cloud technologies, and cybersecurity through coursework and projects.</p>
-        <ul class="skills" aria-label="Technical skills">
-          <li>Python</li><li>NumPy</li><li>pandas</li><li>PyTorch</li>
+        <p>I’m exploring how data preparation and model training fit together.</p>
+        <ul class="skills" id="skills" aria-label="Code examples">
+          <li><a href="./skills/python.html"><strong>Python</strong><span>Summarize study logs</span></a></li>
+          <li><a href="./skills/numpy.html"><strong>NumPy</strong><span>Scale sensor readings</span></a></li>
+          <li><a href="./skills/pandas.html"><strong>pandas</strong><span>Clean and group a dataset</span></a></li>
+          <li><a href="./skills/pytorch.html"><strong>PyTorch</strong><span>Train a linear model</span></a></li>
         </ul>
         <p class="learning-note">I completed <a href="https://www.linkedin.com/feed/update/urn:li:activity:7498018500297261057/">NASA Open Science Essentials</a> and earned the Microsoft Learn badge for <a href="https://www.linkedin.com/feed/update/urn:li:activity:7501955593088167938/">Introduction to generative AI and agents</a>.</p>
-        <a class="plain-link" href="https://github.com/lsreejith443-gif">Find me on GitHub</a>
       </div>
       <a class="section-jump" href="#contact" aria-label="Continue to contact"><span aria-hidden="true">⌄</span></a>
     </section>
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="shell contact-inner">
         <h2 id="contact-title">Let’s connect.</h2>
-        <p>Have something we could build together? Send me a message.</p>
-        <div class="contact-links">
-          <a href="https://www.linkedin.com/in/sreejith-l-b655a9426/">LinkedIn</a>
-          <a href="https://github.com/lsreejith443-gif">GitHub</a>
-        </div>
         <div class="model-lab" hidden>
           <div class="model-copy">
             <h3>Train a tiny model</h3>
@@ -122,6 +117,10 @@
             <figcaption><span class="sample-key">Sample points</span><span class="fit-key">Fitted line</span></figcaption>
           </figure>
         </div>
+        <div class="contact-links" aria-label="Contact links">
+          <a href="https://www.linkedin.com/in/sreejith-l-b655a9426/">LinkedIn</a>
+          <a href="https://github.com/lsreejith443-gif">GitHub</a>
+        </div>
       </div>
     </section>
   </main>
@@ -130,6 +129,6 @@
     <button class="motion-toggle" type="button" aria-pressed="false" hidden>Pause motion</button>
     <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
   </footer>
-  <script src="./script.js?v=6e8c89ca43" defer></script>
+  <script src="./script.js?v=9964f0fb10" defer></script>
 </body>
 </html>

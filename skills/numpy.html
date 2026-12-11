@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf6">
+  <meta name="description" content="Standardize two sensor columns before feeding them into a model. Temperature and vibration end up with mean zero and unit standard deviation despite starting in different units.">
+  <title>Put sensor readings on the same scale | Sreejith L</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css?v=9b17647c95">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <a class="wordmark" href="../" aria-label="Sreejith L, home"><img src="../assets/mark.svg" alt="" width="34" height="34"><span>Sreejith L</span></a>
+    <nav aria-label="Main navigation">
+      <a href="../#work">Projects</a>
+      <a href="../#about">About</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </header>
+  <main class="skill-page shell" id="main">
+    <div class="skill-intro">
+      <a class="case-back" href="../#skills">Back to code examples</a>
+      <p class="look-name">NumPy</p>
+      <h1>Put sensor readings on the same scale</h1>
+      <p>Standardize two sensor columns before feeding them into a model. Temperature and vibration end up with mean zero and unit standard deviation despite starting in different units.</p>
+    </div>
+    <div class="skill-layout">
+      <section class="skill-result" aria-labelledby="result">
+        <h2 id="result">Sample run</h2>
+        <pre tabindex="0" aria-label="Program output"><samp>Standardized temperature and vibration:
+[[-1.34 -1.34]
+ [-0.45  0.45]
+ [ 0.45 -0.45]
+ [ 1.34  1.34]]
+Column means: [0. 0.]
+Column standard deviations: [1. 1.]</samp></pre>
+        <h3>Run locally</h3>
+        <pre tabindex="0" aria-label="Terminal commands"><code>python -m pip install numpy
+python sensor_scaling.py</code></pre>
+        <a class="plain-link" href="./sensor_scaling.py" download>Download the Python file</a>
+      </section>
+      <section class="skill-source" aria-labelledby="source">
+        <h2 id="source">Source code</h2>
+        <pre tabindex="0" aria-label="sensor_scaling.py source code"><code>import numpy as np
+
+
+# Columns contain temperature (°C) and vibration (mm/s).
+readings = np.array([
+    [20.0, 0.3],
+    [22.0, 0.7],
+    [24.0, 0.5],
+    [26.0, 0.9],
+])
+
+centered = readings - readings.mean(axis=0)
+spread = readings.std(axis=0)
+scaled = np.divide(
+    centered, spread, out=np.zeros_like(centered), where=spread &gt; 0
+)
+
+print(&quot;Standardized temperature and vibration:&quot;)
+print(np.array2string(scaled, precision=2, floatmode=&quot;fixed&quot;))
+print(&quot;Column means:&quot;, np.round(scaled.mean(axis=0), 2))
+print(&quot;Column standard deviations:&quot;, np.round(scaled.std(axis=0), 2))</code></pre>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf6">
+  <meta name="description" content="Clean inconsistent labels, exclude invalid durations, and produce a summary of session counts, total time, and average time by topic.">
+  <title>Clean and group a study log | Sreejith L</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css?v=9b17647c95">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <a class="wordmark" href="../" aria-label="Sreejith L, home"><img src="../assets/mark.svg" alt="" width="34" height="34"><span>Sreejith L</span></a>
+    <nav aria-label="Main navigation">
+      <a href="../#work">Projects</a>
+      <a href="../#about">About</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </header>
+  <main class="skill-page shell" id="main">
+    <div class="skill-intro">
+      <a class="case-back" href="../#skills">Back to code examples</a>
+      <p class="look-name">pandas</p>
+      <h1>Clean and group a study log</h1>
+      <p>Clean inconsistent labels, exclude invalid durations, and produce a summary of session counts, total time, and average time by topic.</p>
+    </div>
+    <div class="skill-layout">
+      <section class="skill-result" aria-labelledby="result">
+        <h2 id="result">Sample run</h2>
+        <pre tabindex="0" aria-label="Program output"><samp>                sessions  total_minutes  average_minutes
+topic
+Linear algebra         2           60.0             30.0
+PyTorch                1           30.0             30.0
+Python                 2           60.0             30.0
+Rows excluded: 1</samp></pre>
+        <h3>Run locally</h3>
+        <pre tabindex="0" aria-label="Terminal commands"><code>python -m pip install pandas
+python study_summary.py</code></pre>
+        <a class="plain-link" href="./study_summary.py" download>Download the Python file</a>
+      </section>
+      <section class="skill-source" aria-labelledby="source">
+        <h2 id="source">Source code</h2>
+        <pre tabindex="0" aria-label="study_summary.py source code"><code>from io import StringIO
+
+import pandas as pd
+
+
+sample = &quot;&quot;&quot;topic,minutes
+ Python ,25
+Linear algebra,40
+Python,35
+PyTorch,30
+Linear algebra,20
+PyTorch,missing
+&quot;&quot;&quot;
+
+sessions = pd.read_csv(StringIO(sample))
+sessions[&quot;topic&quot;] = sessions[&quot;topic&quot;].str.strip()
+sessions[&quot;minutes&quot;] = pd.to_numeric(sessions[&quot;minutes&quot;], errors=&quot;coerce&quot;)
+valid = sessions.dropna(subset=[&quot;topic&quot;, &quot;minutes&quot;])
+valid = valid.loc[valid[&quot;topic&quot;].ne(&quot;&quot;)]
+
+summary = valid.groupby(&quot;topic&quot;)[&quot;minutes&quot;].agg(
+    sessions=&quot;count&quot;, total_minutes=&quot;sum&quot;, average_minutes=&quot;mean&quot;
+)
+
+print(summary.to_string(float_format=lambda value: f&quot;{value:.1f}&quot;))
+print(f&quot;Rows excluded: {len(sessions) - len(valid)}&quot;)</code></pre>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

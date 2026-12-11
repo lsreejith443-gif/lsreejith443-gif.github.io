@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf6">
+  <meta name="description" content="Train a linear layer on five synthetic points using mean squared error and stochastic gradient descent. Then predict the value for an input left out of training.">
+  <title>Train a one-layer model | Sreejith L</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css?v=9b17647c95">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <a class="wordmark" href="../" aria-label="Sreejith L, home"><img src="../assets/mark.svg" alt="" width="34" height="34"><span>Sreejith L</span></a>
+    <nav aria-label="Main navigation">
+      <a href="../#work">Projects</a>
+      <a href="../#about">About</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </header>
+  <main class="skill-page shell" id="main">
+    <div class="skill-intro">
+      <a class="case-back" href="../#skills">Back to code examples</a>
+      <p class="look-name">PyTorch</p>
+      <h1>Train a one-layer model</h1>
+      <p>Train a linear layer on five synthetic points using mean squared error and stochastic gradient descent. Then predict the value for an input left out of training.</p>
+    </div>
+    <div class="skill-layout">
+      <section class="skill-result" aria-labelledby="result">
+        <h2 id="result">Sample run</h2>
+        <pre tabindex="0" aria-label="Program output"><samp>Training loss: 9.0000 -&gt; 0.0000
+Learned slope: 2.00
+Learned intercept: 1.00
+Prediction at x=4 (held out): 9.00</samp></pre>
+        <h3>Run locally</h3>
+        <pre tabindex="0" aria-label="Terminal commands"><code>python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python linear_regression.py</code></pre>
+        <a class="plain-link" href="./linear_regression.py" download>Download the Python file</a>
+        <a class="plain-link" href="../#contact">Try gradient descent in the browser</a>
+      </section>
+      <section class="skill-source" aria-labelledby="source">
+        <h2 id="source">Source code</h2>
+        <pre tabindex="0" aria-label="linear_regression.py source code"><code>import torch
+from torch import nn
+
+
+x = torch.tensor([[-2.0], [-1.0], [0.0], [1.0], [2.0]])
+y = 2 * x + 1
+
+model = nn.Linear(1, 1)
+with torch.no_grad():
+    model.weight.zero_()
+    model.bias.zero_()
+
+loss_fn = nn.MSELoss()
+optimizer = torch.optim.SGD(model.parameters(), lr=0.15)
+initial_loss = loss_fn(model(x), y).item()
+
+for _ in range(80):
+    loss = loss_fn(model(x), y)
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+
+with torch.no_grad():
+    final_loss = loss_fn(model(x), y).item()
+    prediction = model(torch.tensor([[4.0]])).item()
+
+print(f&quot;Training loss: {initial_loss:.4f} -&gt; {final_loss:.4f}&quot;)
+print(f&quot;Learned slope: {model.weight.item():.2f}&quot;)
+print(f&quot;Learned intercept: {model.bias.item():.2f}&quot;)
+print(f&quot;Prediction at x=4 (held out): {prediction:.2f}&quot;)</code></pre>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
