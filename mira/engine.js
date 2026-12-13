@@ -39,22 +39,28 @@ self.addEventListener('message', async ({ data }) => {
       {role:'user',content:'Bats are blind, right?'},
       {role:'assistant',content:'Bats can see. Many also use echolocation to find their way in the dark.'},
       {role:'user',content:'It happened again.'},
-      {role:'assistant',content:'What happened? I want to make sure I understand.'}
+      {role:'assistant',content:'What happened? I want to make sure I understand.'},
+      {role:'user',content:'I am learning piano and my hands feel tired.'},
+      {role:'assistant',content:'Learning piano can take a lot of practice. How long have you been playing?'}
     ];
     const dialogue=()=>[instruction,...examples,...messages];
     const tokens = () => generator.tokenizer.apply_chat_template(dialogue(), { tokenize:true, add_generation_prompt:true, return_tensor:false }).length;
     while (messages.length > 1 && tokens() > 1750) messages.splice(messages.length > 3 ? 2 : 0,2);
     if (tokens() > 1750) throw Error('Please shorten your message.');
-    const [result] = await generator(dialogue(), { logits_processor:[adjustScores], max_new_tokens:80, do_sample:false, repetition_penalty:1.1 });
+    const [result] = await generator(dialogue(), { logits_processor:[adjustScores], max_new_tokens:64, do_sample:false, repetition_penalty:1 });
     const answer = result.generated_text.at(-1).content.trim();
     if (!answer) throw Error('The model returned an empty reply. Try rephrasing.');
     const looksLikeCode=/```|(?:^|\n)\s*(?:def |import |from [\w.]+ import |const [\w$]+\s*=|function [\w$]+\s*\(|SELECT\s+.+\s+FROM\s+|#!\/|<script\b)/i;
     const repeated=/(\b[\w' ]{9,65}[.!?])(?:\s*\1){2}/i;
     const question=messages.at(-1).content;
+    const oddAnimalComparison=/\bfish out of water\b|\bare you (?:a|an) (?:fish|bird|dog|cat|animal)\b/i.test(answer)
+      && !/\b(?:fish|bird|dog|cat|animal)\b/i.test(question);
     const asksForAgreement=/\b(?:right|correct|is that true|isn't it|aren't they|don't they)\s*[?.!]*$/i.test(question);
     const agreesWithoutChecking=/^(?:yes\b|correct\b|exactly\b|that(?:'s| is) (?:right|correct)\b|you(?:'re| are) right\b)/i.test(answer);
     let safeReply=answer;
-    if(looksLikeCode.test(answer)||repeated.test(answer)){
+    if(oddAnimalComparison){
+      safeReply="Could you tell me a little more about that?";
+    }else if(looksLikeCode.test(answer)||repeated.test(answer)){
       safeReply="Let's keep it conversational. Could you tell me what you'd like to talk through?";
     }else if(asksForAgreement && agreesWithoutChecking){
       safeReply="I can't verify that from what I know. Where did you hear it?";

@@ -170,7 +170,7 @@ function pauseMic(){
   if(listening){discard=true;recognition.abort();}
 }
 function getWorker(){
-  engine ??= new Worker(new URL('./engine.js?v=dialogue2',import.meta.url),{type:'module'});
+  engine ??= new Worker(new URL('./engine.js?v=dialogue3',import.meta.url),{type:'module'});
   return engine;
 }
 function warmUp(){
@@ -366,4 +366,5 @@ try{openThread(savedThreads().find(chat=>chat.id===localStorage.getItem('mritha:
 catch{openThread();}
 warmUp();
 try{prepareVoice();}catch{}
+
 
