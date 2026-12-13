@@ -120,10 +120,15 @@ function getWorker(){
   return engine;
 }
 function warmUp(){
-  try{getWorker().postMessage({type:'prepare'});}catch{}
+  try{
+    const worker=getWorker();
+    worker.onerror=()=>{if(engine===worker){engine.terminate();engine=null;}};
+    worker.postMessage({type:'prepare'});
+  }catch{}
 }
 function cancelReply(){
   if(pending){
+    clearTimeout(pending.timeout);
     engine?.terminate();engine=null;
     pending.user.parentNode.remove();pending.reply.parentNode.remove();
     pending=null;
@@ -193,6 +198,7 @@ function ask(text){
   }
   try{
     const worker=getWorker();
+    turn.timeout=setTimeout(fail,90000);
     worker.onerror=fail;
     worker.onmessage=({data})=>{
       if(pending!==turn)return;
@@ -205,6 +211,7 @@ function ask(text){
         queueSpeech(data.chunk);
       }
       if(data.answer){
+        clearTimeout(turn.timeout);
         turn.reply.textContent=data.answer;
         queueSpeech(turn.streamed?'':data.answer,true);
         pending=null;
