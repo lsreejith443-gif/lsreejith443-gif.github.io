@@ -9,8 +9,10 @@ Mritha is a voice-only conversational assistant. Start voice chat, speak, and pa
 1. GitHub Pages serves the HTML, styles, and JavaScript. The page starts loading the chat and voice models when it opens.
 2. The browser's speech recognition converts a final utterance to text. This feature may use a browser vendor's speech service. Microphone access requires HTTPS or localhost and user permission.
 3. The page handles explicit name questions, common requests for live information, and recognizable code requests directly. Normal conversation goes to a web worker. The worker passes recent context to the model within a token budget, checks the complete reply, and returns it to the page.
-4. A separate worker synthesizes English speech. The page plays the samples using Web Audio and animates the portrait during playback. If neural synthesis fails, the page tries an explicitly recognized female browser voice. If neither voice is available, the transcript still shows the reply.
+4. A separate worker synthesizes English speech. It prepares the complete reply before playback. Long replies may be synthesized in several pieces, which the worker joins into one audio buffer before sending it to the page. The page plays that audio using Web Audio and animates the portrait. If neural synthesis fails, the page tries an explicitly recognized female browser voice. If neither voice is available, the transcript still shows the reply.
 5. Completed turns are stored in this browser's local storage. Chats do not sync between devices. Chat and speech inference run on the device, and the browser downloads model assets from Hugging Face. Loading and generation times depend on the device, the network, and available storage.
+
+HTML lays out the interface. JavaScript starts the workers that run Qwen and Kokoro using ONNX Runtime Web and WebAssembly on the device's CPU. GitHub Pages and Hugging Face serve files. **End voice chat** terminates both workers and closes the audio context. Downloaded weights may stay in the browser cache. While a session is active, RAM can be much higher than the download size because the browser holds model weights, runtime buffers, attention state, and audio.
 
 ## Files you will edit
 

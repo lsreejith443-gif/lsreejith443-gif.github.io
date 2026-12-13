@@ -5,8 +5,13 @@ const synthesis = window.speechSynthesis;
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 let audioContext, voiceWorker, speechSequence = 0;
 function prepareVoice(){
-  voiceWorker ??= new Worker(new URL('./voice.js?v=dialogue1',import.meta.url),{type:'module'});
-  voiceWorker.postMessage({prepare:true});
+  if(voiceWorker)return;
+  const worker=new Worker(new URL('./voice.js?v=continuous1',import.meta.url),{type:'module'});
+  voiceWorker=worker;
+  worker.addEventListener('error',()=>{
+    if(voiceWorker===worker){worker.terminate();voiceWorker=null;}
+  });
+  worker.postMessage({prepare:true});
 }
 function unlockAudio(){
   try{
@@ -43,7 +48,7 @@ function drawPortrait(phase = 0) {
 }
 drawPortrait();
 
-let frame, speaking, speechBuffer = '', speechQueue = [], preferredVoice;
+let frame, speaking, preferredVoice;
 let speechIssue = '';
 function chooseVoice(){
   const voices = synthesis?.getVoices() || [];
@@ -58,13 +63,12 @@ function restWave(){
 }
 function cancelSpeech(){
   const previous=speaking;
-  speechQueue=[]; speechBuffer=''; speaking=null; speechIssue='';
+  speaking=null; speechIssue='';
   previous?.cancel?.();
   synthesis?.cancel(); restWave();
 }
-function playNext(){
-  if(speaking || !speechQueue.length) return;
-  const text=speechQueue.shift();
+function speakReply(text){
+  if(speaking || !text.trim())return;
   const voice={};
   speaking=voice;refresh();
   let lastFrame=0;
@@ -83,12 +87,12 @@ function playNext(){
   voice.onpause=()=>{if(speaking===voice)restWave();};
   voice.onend=()=>{
     if(speaking!==voice)return;
-    speaking=null;restWave();playNext();refresh();
+    speaking=null;restWave();refresh();
   };
   voice.onerror=()=>{
     if(speaking!==voice)return;
     cancelSpeech();speechIssue='Voice playback is unavailable on this device.';
-    active=false;refresh(speechIssue);
+    active=false;releaseRuntime();refresh(speechIssue);
   };
   function fallback(){
     if(speaking!==voice)return;
@@ -99,6 +103,7 @@ function playNext(){
     for(const event of ['onstart','onresume','onpause','onend','onerror'])utterance[event]=voice[event];
     synthesis.speak(utterance);
   }
+  try{if(audioContext)prepareVoice();}catch{fallback();return;}
   if(!audioContext || !voiceWorker){fallback();return;}
   const id=++speechSequence;
   const worker=voiceWorker;
@@ -126,24 +131,15 @@ function playNext(){
       voice.onstart();
     }catch{fallback();}
   }
-  voice.cancel=cleanup;
+  voice.cancel=()=>{
+    cleanup();
+    worker.terminate();
+    if(voiceWorker===worker)voiceWorker=null;
+  };
   worker.addEventListener('message',received);
   worker.addEventListener('error',failed);
   worker.postMessage({id,text});
 }
-function queueSpeech(chunk,final=false){
-  if(speechIssue)return;
-  speechBuffer+=chunk;
-  let match;
-  while((match=/^([\s\S]*?[.!?](?:["’”])?)(?=\s|$)/.exec(speechBuffer))){
-    speechQueue.push(match[1].trim());
-    speechBuffer=speechBuffer.slice(match[0].length).trimStart();
-  }
-  if(final && speechBuffer.trim())speechQueue.push(speechBuffer.trim());
-  if(final)speechBuffer='';
-  playNext();
-}
-
 function refresh(message){
   mic.textContent=active?'End voice chat':'Start voice chat';
   mic.setAttribute('aria-pressed', String(active));
@@ -164,7 +160,7 @@ function listen(){
   if(!recognition || listening || !active || muted || pending || speaking)return;
   discard=false;
   try{recognition.start();listening=true;refresh();}
-  catch{active=false;refresh('Could not start the microphone. Try again.');}
+  catch{active=false;releaseRuntime();refresh('Could not start the microphone. Try again.');}
 }
 function pauseMic(){
   if(listening){discard=true;recognition.abort();}
@@ -186,9 +182,17 @@ function cancelReply(){
     engine?.terminate();engine=null;
     pending.user.parentNode.remove();pending.reply.parentNode.remove();
     pending=null;
-    warmUp();
   }
   cancelSpeech();
+}
+function releaseRuntime(){
+  engine?.terminate();
+  engine=null;
+  voiceWorker?.terminate();
+  voiceWorker=null;
+  const context=audioContext;
+  audioContext=null;
+  context?.close().catch(()=>{});
 }
 function addMessage(role,text){
   const box=document.createElement('div'),label=document.createElement('b'),body=document.createElement('span');
@@ -247,14 +251,14 @@ function directAnswer(messages){
 }
 
 function ask(text){
-  const turn={text,user:addMessage('user',text),reply:addMessage('assistant','…'),streamed:false};
+  const turn={user:addMessage('user',text),reply:addMessage('assistant','…')};
   pending=turn;
   refresh();
   const messages=[...history,{role:'user',content:text}];
   const grounded=directAnswer(messages);
   if(grounded){
     turn.reply.textContent=grounded;
-    queueSpeech(grounded,true);
+    speakReply(grounded);
     pending=null;
     history.push({role:'user',content:text},{role:'assistant',content:grounded});
     saveThread();
@@ -265,6 +269,7 @@ function ask(text){
     if(pending!==turn)return;
     cancelReply();
     active=false;
+    releaseRuntime();
     refresh('Could not get a reply. Start voice chat to try again.');
   }
   try{
@@ -274,17 +279,11 @@ function ask(text){
     worker.onmessage=({data})=>{
       if(pending!==turn)return;
       if(data.error){fail();return;}
-      if(data.chunk){
-        if(!turn.streamed)turn.reply.textContent='';
-        turn.streamed=true;
-        turn.reply.textContent+=data.chunk;
-        scroll.scrollTop=scroll.scrollHeight;
-        queueSpeech(data.chunk);
-      }
       if(data.answer){
         clearTimeout(turn.timeout);
         turn.reply.textContent=data.answer;
-        queueSpeech(turn.streamed?'':data.answer,true);
+        scroll.scrollTop=scroll.scrollHeight;
+        speakReply(data.answer);
         pending=null;
         history.push({role:'user',content:text},{role:'assistant',content:data.answer});
         saveThread();
@@ -307,6 +306,8 @@ if(recognition){
   recognition.onerror=event=>{
     if(['aborted','no-speech'].includes(event.error))return;
     active=false;
+    cancelReply();
+    releaseRuntime();
     const message=event.error==='not-allowed'?'Allow microphone access to start voice chat.':'Microphone recognition is unavailable right now.';
     recognition.onend=()=>{listening=false;refresh(message);};
     refresh(message);
@@ -314,10 +315,12 @@ if(recognition){
 }
 mic.disabled=!recognition;
 mic.onclick=()=>{
-  unlockAudio();
   active=!active;
   muted=false;
-  if(!active){pauseMic();cancelReply();refresh();return;}
+  if(!active){pauseMic();cancelReply();releaseRuntime();refresh();return;}
+  unlockAudio();
+  if(!engine)warmUp();
+  try{prepareVoice();}catch{}
   recognition.onend=()=>{listening=false;refresh();};
   refresh();
   listen();

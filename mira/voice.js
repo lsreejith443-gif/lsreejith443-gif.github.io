@@ -9,12 +9,38 @@ function loadVoice() {
   return loading;
 }
 
+function speechChunks(text) {
+  const limit = 240;
+  const chunks = [];
+  let remaining = text.trim();
+  while (remaining.length > limit) {
+    const boundary = remaining.lastIndexOf(' ', limit);
+    const end = boundary > 0 ? boundary : limit;
+    chunks.push(remaining.slice(0, end));
+    remaining = remaining.slice(end).trimStart();
+  }
+  if (remaining) chunks.push(remaining);
+  return chunks;
+}
+
 self.onmessage = async ({data}) => {
   try {
     const tts = await loadVoice();
     if (data.prepare) return;
-    const {audio, sampling_rate} = await tts.generate(data.text, {voice});
-    self.postMessage({id:data.id, audio, sampleRate:sampling_rate}, [audio.buffer]);
+    const parts = [];
+    for (const text of speechChunks(data.text)) {
+      parts.push(await tts.generate(text, {voice}));
+    }
+    const sampleRate = parts[0].sampling_rate;
+    const pause = Math.round(sampleRate * 0.12);
+    const size = parts.reduce((sum, part) => sum + part.audio.length, pause * (parts.length - 1));
+    const audio = new Float32Array(size);
+    let offset = 0;
+    for (const part of parts) {
+      audio.set(part.audio, offset);
+      offset += part.audio.length + pause;
+    }
+    self.postMessage({id:data.id, audio, sampleRate}, [audio.buffer]);
   } catch (error) {
     if (!data.prepare) self.postMessage({id:data.id, error:String(error)});
   }
