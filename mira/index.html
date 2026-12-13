@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f4ed"><title>Mira · Voice studio</title><link rel="stylesheet" href="studio.css"></head>
+<body><header><a class="brand" href="./" aria-label="Mira home"><i aria-hidden="true">✳</i> mira</a><span class="studio">Voice studio</span><button id="fresh">＋ New chat</button></header>
+<main><aside><div class="plate"><canvas id="portrait" width="700" height="580" aria-label="Mira’s luminous violet sound wave"></canvas><div class="caption"><span>FIG. 01</span><span>VOICEPRINT</span></div></div>
+<h1>Meet <em>Mira.</em></h1><p class="intro">A little language model with a voice of its own.</p><div class="model"><b>Model</b> SmolLM2 · 135M</div></aside>
+<section class="chat" aria-label="Chat with Mira"><div class="bar"><strong><span class="dot"></span> Conversation</strong><label><input id="read" type="checkbox"> Read aloud</label></div>
+<div id="scroll"><div id="welcome"><div class="star">✳</div><h2>What’s on your mind?</h2><p>Start with a question, or try one of these.</p><div id="ideas"><button>Explain a solar eclipse</button><button>Write a tiny poem</button></div></div><div id="log" role="log" aria-live="off"></div></div>
+<form><label for="prompt" class="sr">Message Mira</label><textarea id="prompt" rows="2" maxlength="3000" placeholder="Message Mira…"></textarea><div class="actions"><button id="mic" type="button">◉ Dictate</button><button id="send" aria-label="Send message">Send ↑</button></div></form><small id="status" role="status">First message downloads the model (136 MB).</small></section></main>
+<footer><span>Mira / Voice studio</span><a href="https://huggingface.co/onnx-community/SmolLM2-135M-Instruct-ONNX">Model on Hugging Face ↗</a></footer><script type="module" src="studio.js"></script></body></html>
