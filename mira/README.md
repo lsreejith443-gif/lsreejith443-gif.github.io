@@ -52,6 +52,7 @@ Open `http://127.0.0.1:8000/mira/` in a browser with speech recognition, such as
 | Transcript appears but speech is silent | Check the output device, tab mute, and site autoplay settings. Start voice chat with a click. In Network, check the Kokoro model, phonemizer assets, and `af_heart` voice file. |
 | A male voice plays | Confirm the loaded `voice.js` selects `af_heart` and the page loads the current `studio.js` version. Reload with cache disabled in DevTools. The fallback looks for recognized female voice names. |
 | Wrong identity or hallucinated context | Reproduce in a new chat. Inspect `directAnswer` in `studio.js` and the prompt and context budget in `engine.js`. Add the phrasing as a held-out test before editing. |
+| Mritha reads your question back to you | Check `removeEcho` in `engine.js`. The worker drops copied sentences before playback and retries once if nothing remains. Save the exact transcript to reproduce missed paraphrases. |
 | Mritha writes code | Record the exact phrase. Check the request patterns in `studio.js` and the reply check in `engine.js`. Retest related phrasings and confirm ordinary conversations about programming ideas are still possible. |
 | Live site serves old files | Check the latest Pages run under GitHub **Actions** and compare its commit to `main`. Bump the relevant asset query version in `index.html` or `studio.js` after editing, then hard-refresh. |
 
