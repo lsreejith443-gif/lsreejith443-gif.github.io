@@ -29,6 +29,8 @@ Mritha is a voice-only conversational assistant. Start voice chat, speak, and pa
 - Voice uses [Kokoro-82M v1.0 ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), the 8-bit weights at about 92 MB, and the female US English voice `af_heart`. To change the voice consistently on all devices, choose another female ID from that model card and edit `voice` in `voice.js`.
 - Qwen is an instruction-tuned general model. The app specializes it for short, reasonable conversation and refuses recognizable coding requests. Reply checks catch common code shapes before speech. Unfamiliar phrasing can evade pattern checks, and the small model can still get facts wrong. It has no live browsing tool.
 
+The live tests exposed two incorrect agreements about Earth's orbit and the number of sides of a triangle. The app handles those questions directly and gives the reason. For other clearly leading questions, the output check catches familiar agreement phrases and asks for a source. This is a pattern check. It can miss other errors and can ask for a source even when a claim is true.
+
 The first visit can take several minutes on a slower connection. The browser normally caches the weights after a successful download. Clearing site data or using a new browser profile can trigger another download. GitHub serves the app code and documentation. Hugging Face serves the weights, which keeps the large binaries out of the Pages repository.
 
 ## Run and repair it yourself

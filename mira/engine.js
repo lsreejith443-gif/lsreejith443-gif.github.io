@@ -50,8 +50,15 @@ self.addEventListener('message', async ({ data }) => {
     if (!answer) throw Error('The model returned an empty reply. Try rephrasing.');
     const looksLikeCode=/```|(?:^|\n)\s*(?:def |import |from [\w.]+ import |const [\w$]+\s*=|function [\w$]+\s*\(|SELECT\s+.+\s+FROM\s+|#!\/|<script\b)/i;
     const repeated=/(\b[\w' ]{9,65}[.!?])(?:\s*\1){2}/i;
-    const safeReply=looksLikeCode.test(answer)||repeated.test(answer)
-      ? "Let's keep it conversational. Could you tell me what you'd like to talk through?" : answer;
+    const question=messages.at(-1).content;
+    const asksForAgreement=/\b(?:right|correct|is that true|isn't it|aren't they|don't they)\s*[?.!]*$/i.test(question);
+    const agreesWithoutChecking=/^(?:yes\b|correct\b|exactly\b|that(?:'s| is) (?:right|correct)\b|you(?:'re| are) right\b)/i.test(answer);
+    let safeReply=answer;
+    if(looksLikeCode.test(answer)||repeated.test(answer)){
+      safeReply="Let's keep it conversational. Could you tell me what you'd like to talk through?";
+    }else if(asksForAgreement && agreesWithoutChecking){
+      safeReply="I can't verify that from what I know. Where did you hear it?";
+    }
     self.postMessage({answer:safeReply});
   } catch (error) {
     self.postMessage({error: error.message || 'Model unavailable'});

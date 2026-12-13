@@ -170,7 +170,7 @@ function pauseMic(){
   if(listening){discard=true;recognition.abort();}
 }
 function getWorker(){
-  engine ??= new Worker(new URL('./engine.js?v=dialogue1',import.meta.url),{type:'module'});
+  engine ??= new Worker(new URL('./engine.js?v=dialogue2',import.meta.url),{type:'module'});
   return engine;
 }
 function warmUp(){
@@ -233,6 +233,9 @@ function directAnswer(messages){
   }
   if (/\b(?:earth is flat|flat earth|is (?:the )?earth flat)\b/.test(question)){
     return "Earth is roughly spherical. One clue is that it casts a curved shadow on the Moon during a lunar eclipse.";
+  }
+  if (/\b(?:how many sides (?:does |has )?(?:a )?triangle|(?:a )?triangle (?:has|have) (?:\d+|two|three|four|five|six) sides|does (?:a )?triangle have (?:\d+|two|three|four|five|six) sides)\b/.test(question)){
+    return "A triangle has three sides. A closed shape with four straight sides is called a quadrilateral.";
   }
   if (messages.length===1 && /^(?:tell me more|what about that|what did (?:i|we) say|what does (?:that|it) mean)$/.test(question)){
     return "What are you referring to? Give me a little context and I'll try to help.";
@@ -363,3 +366,4 @@ try{openThread(savedThreads().find(chat=>chat.id===localStorage.getItem('mritha:
 catch{openThread();}
 warmUp();
 try{prepareVoice();}catch{}
+
