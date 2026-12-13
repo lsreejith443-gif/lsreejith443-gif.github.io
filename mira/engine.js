@@ -1,19 +1,23 @@
 let loading;
-const adapter = fetch(new URL('./chat-adapter.json?v=chat2',import.meta.url)).then(async response => {
-  if(!response.ok) throw Error('Could not load the conversation adapter.');
-  return (await response.json()).bias;
-});
-adapter.catch(()=>{});
+const modelId='onnx-community/Qwen2.5-0.5B-Instruct';
+const revision='22942cb7d7ba4cc81bb4673549ca4d4614469b5e';
+const adapter=fetch(new URL('./dialogue-adapter.json?v=dialogue1',import.meta.url))
+  .then(async response=>{
+    if(!response.ok)return [];
+    const result=await response.json();
+    return result.model===modelId && result.revision===revision && Array.isArray(result.bias) ? result.bias : [];
+  })
+  .catch(()=>[]);
 function loadModel(){
   loading ??= import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/dist/transformers.min.js')
     .catch(()=>import('https://unpkg.com/@huggingface/transformers@3.7.2/dist/transformers.min.js'))
-    .then(async ({pipeline,TextStreamer,env})=>{
+    .then(async ({pipeline,env})=>{
       env.allowLocalModels=false;
       env.backends.onnx.wasm.numThreads=1;
-      const generator=await pipeline('text-generation','onnx-community/SmolLM2-135M-Instruct-ONNX',{
-        device:'wasm',dtype:'int8'
+      const generator=await pipeline('text-generation',modelId,{
+        device:'wasm',dtype:'int8',revision
       });
-      return {generator,TextStreamer};
+      return generator;
     }).catch(error=>{loading=null;throw error;});
   return loading;
 }
@@ -24,26 +28,32 @@ self.addEventListener('message', async ({ data }) => {
     return;
   }
   try {
-    const [{generator,TextStreamer}, weights] = await Promise.all([loadModel(), adapter]);
+    const [generator, weights] = await Promise.all([loadModel(), adapter]);
     const adjustScores = (_, scores) => {
       for (const [token, bias] of weights) scores.data[token] += bias;
       return scores;
     };
-    const streamer = new TextStreamer(generator.tokenizer, {
-      skip_prompt: true, skip_special_tokens: true,
-      callback_function: chunk => self.postMessage({ chunk })
-    });
     const messages = data.slice(-17).map(message=>({...message,content:message.content.replace(/<\|[^|]*\|>/g,'')}));
-    const instruction = {role:'system',content:"You are always Mritha, an AI voice assistant. The user's name belongs to the user. Match the user's requested tone: warm, playful, casual, or direct. Keep replies brief and natural. Use details actually stated in this conversation. If a reference is unclear, ask one clarifying question. Say when you do not know. Never invent facts, memories, or live updates. Fiction is fine when clearly framed as fiction. Keep intense abuse and harmful requests out of the conversation."};
-    const tokens = () => generator.tokenizer.apply_chat_template([instruction,...messages], { tokenize:true, add_generation_prompt:true, return_tensor:false }).length;
+    const instruction = {role:'system',content:"You are Mritha, a friendly voice conversation partner. Use one or two clear sentences. Never write code, commands, scripts, or pseudocode. Correct clear factual mistakes politely and give a short reason. Ask one clarifying question when details are missing. Admit uncertainty. Keep your identity separate from the user."};
+    const examples=[
+      {role:'user',content:'Bats are blind, right?'},
+      {role:'assistant',content:'Bats can see. Many also use echolocation to find their way in the dark.'},
+      {role:'user',content:'It happened again.'},
+      {role:'assistant',content:'What happened? I want to make sure I understand.'}
+    ];
+    const dialogue=()=>[instruction,...examples,...messages];
+    const tokens = () => generator.tokenizer.apply_chat_template(dialogue(), { tokenize:true, add_generation_prompt:true, return_tensor:false }).length;
     while (messages.length > 1 && tokens() > 1750) messages.splice(messages.length > 3 ? 2 : 0,2);
     if (tokens() > 1750) throw Error('Please shorten your message.');
-    const [result] = await generator([instruction,...messages], { logits_processor:[adjustScores], max_new_tokens:112, do_sample:false, repetition_penalty:1.1, streamer });
+    const [result] = await generator(dialogue(), { logits_processor:[adjustScores], max_new_tokens:80, do_sample:false, repetition_penalty:1.1 });
     const answer = result.generated_text.at(-1).content.trim();
     if (!answer) throw Error('The model returned an empty reply. Try rephrasing.');
-    self.postMessage({answer});
+    const looksLikeCode=/```|(?:^|\n)\s*(?:def |import |from [\w.]+ import |const [\w$]+\s*=|function [\w$]+\s*\(|SELECT\s+.+\s+FROM\s+|#!\/|<script\b)/i;
+    const repeated=/(\b[\w' ]{9,65}[.!?])(?:\s*\1){2}/i;
+    const safeReply=looksLikeCode.test(answer)||repeated.test(answer)
+      ? "Let's keep it conversational. Could you tell me what you'd like to talk through?" : answer;
+    self.postMessage({answer:safeReply});
   } catch (error) {
     self.postMessage({error: error.message || 'Model unavailable'});
   }
 });
-

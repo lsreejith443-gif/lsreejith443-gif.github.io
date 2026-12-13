@@ -2,6 +2,18 @@ const byId = id => document.getElementById(id);
 const status = byId('status'), log = byId('log'), mic = byId('mic'), scroll = byId('scroll');
 const mute = byId('mute'), stop = byId('stop'), threads = byId('threads');
 const synthesis = window.speechSynthesis;
+const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+let audioContext, voiceWorker, speechSequence = 0;
+function prepareVoice(){
+  voiceWorker ??= new Worker(new URL('./voice.js?v=dialogue1',import.meta.url),{type:'module'});
+  voiceWorker.postMessage({prepare:true});
+}
+function unlockAudio(){
+  try{
+    if(AudioContextClass){audioContext ??= new AudioContextClass();audioContext.resume().catch(()=>{});}
+  }catch{}
+  synthesis?.resume();
+}
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const recognition = Recognition ? new Recognition() : null;
 const storagePrefix = 'mritha:chat:';
@@ -36,8 +48,8 @@ let speechIssue = '';
 function chooseVoice(){
   const voices = synthesis?.getVoices() || [];
   const english = voices.filter(voice => /^en(?:[-_]|$)/i.test(voice.lang));
-  preferredVoice = english.find(voice => /natural|neural|premium|enhanced/i.test(voice.name))
-    || english.find(voice => voice.default) || english[0];
+  const female = english.filter(voice => /\b(female|aria|jenny|sonia|michelle|emma|zira|samantha|karen|moira|tessa|veena|susan|serena)\b/i.test(voice.name));
+  preferredVoice = female.find(voice => /natural|neural|premium|enhanced/i.test(voice.name)) || female[0];
 }
 chooseVoice();
 synthesis?.addEventListener('voiceschanged', chooseVoice);
@@ -45,14 +57,15 @@ function restWave(){
   if(frame !== undefined){cancelAnimationFrame(frame);frame=undefined;drawPortrait();}
 }
 function cancelSpeech(){
+  const previous=speaking;
   speechQueue=[]; speechBuffer=''; speaking=null; speechIssue='';
+  previous?.cancel?.();
   synthesis?.cancel(); restWave();
 }
 function playNext(){
-  if(speaking || !speechQueue.length || !synthesis) return;
-  const voice=new SpeechSynthesisUtterance(speechQueue.shift());
-  if(preferredVoice) voice.voice=preferredVoice;
-  voice.lang=preferredVoice?.lang || 'en-US';
+  if(speaking || !speechQueue.length) return;
+  const text=speechQueue.shift();
+  const voice={};
   speaking=voice;refresh();
   let lastFrame=0;
   function animate(time){
@@ -61,6 +74,8 @@ function playNext(){
     frame=requestAnimationFrame(animate);
   }
   voice.onstart=voice.onresume=()=>{
+    voice.started=true;
+    refresh();
     if(speaking===voice && !matchMedia('(prefers-reduced-motion: reduce)').matches){
       cancelAnimationFrame(frame); frame=requestAnimationFrame(animate);
     }
@@ -75,10 +90,49 @@ function playNext(){
     cancelSpeech();speechIssue='Voice playback is unavailable on this device.';
     active=false;refresh(speechIssue);
   };
-  synthesis.speak(voice);
+  function fallback(){
+    if(speaking!==voice)return;
+    if(!preferredVoice || !synthesis){voice.onerror();return;}
+    const utterance=new SpeechSynthesisUtterance(text);
+    utterance.voice=preferredVoice;
+    utterance.lang=preferredVoice.lang;
+    for(const event of ['onstart','onresume','onpause','onend','onerror'])utterance[event]=voice[event];
+    synthesis.speak(utterance);
+  }
+  if(!audioContext || !voiceWorker){fallback();return;}
+  const id=++speechSequence;
+  const worker=voiceWorker;
+  const timer=setTimeout(()=>{cleanup();fallback();},150000);
+  function cleanup(){
+    clearTimeout(timer);
+    worker.removeEventListener('message',received);
+    worker.removeEventListener('error',failed);
+  }
+  function failed(){cleanup();fallback();}
+  function received({data}){
+    if(data.id!==id)return;
+    cleanup();
+    if(speaking!==voice)return;
+    if(data.error || audioContext.state!=='running'){fallback();return;}
+    try{
+      const buffer=audioContext.createBuffer(1,data.audio.length,data.sampleRate);
+      buffer.copyToChannel(data.audio,0);
+      const source=audioContext.createBufferSource();
+      source.buffer=buffer;
+      source.connect(audioContext.destination);
+      source.onended=voice.onend;
+      voice.cancel=()=>source.stop();
+      source.start();
+      voice.onstart();
+    }catch{fallback();}
+  }
+  voice.cancel=cleanup;
+  worker.addEventListener('message',received);
+  worker.addEventListener('error',failed);
+  worker.postMessage({id,text});
 }
 function queueSpeech(chunk,final=false){
-  if(!synthesis || speechIssue)return;
+  if(speechIssue)return;
   speechBuffer+=chunk;
   let match;
   while((match=/^([\s\S]*?[.!?](?:["’”])?)(?=\s|$)/.exec(speechBuffer))){
@@ -97,7 +151,7 @@ function refresh(message){
   mute.setAttribute('aria-pressed', String(muted));
   mute.disabled=!active;
   stop.disabled=!pending && !speaking;
-  status.textContent=message || (speaking?'Mritha is speaking…':pending?'Mritha is thinking…':
+  status.textContent=message || (speaking?(speaking.started?'Mritha is speaking…':'Preparing Mritha’s voice…'):pending?'Mritha is thinking…':
     active?(muted?'Microphone muted':listening?'Listening…':'Getting ready to listen…'):
     recognition?'Start voice chat to talk to Mritha.':'Voice recognition is unavailable in this browser.');
   clearTimeout(restartTimer);
@@ -116,7 +170,7 @@ function pauseMic(){
   if(listening){discard=true;recognition.abort();}
 }
 function getWorker(){
-  engine ??= new Worker(new URL('./engine.js?v=voice4',import.meta.url),{type:'module'});
+  engine ??= new Worker(new URL('./engine.js?v=dialogue1',import.meta.url),{type:'module'});
   return engine;
 }
 function warmUp(){
@@ -163,12 +217,22 @@ function directAnswer(messages){
   if (/^(?:(?:are you|you are|you're|youre|can you be) (?:really )?(?:(?:a|an|the) )?(?:flying )?(?:bird|parrot|eagle|animal|human|person)(?: (?:right|aren't you))?|(?:can|do) you fly)$/.test(question)){
     return "I'm Mritha, an AI voice assistant. I don't have a physical body or the ability to fly.";
   }
+  if (/\b(?:write|generate|create|show|give|build|debug|fix|implement|provide|make|produce|send)\b.{0,65}\b(?:code|script|program|python|javascript|typescript|sql|html|bash|powershell|pseudocode|function|command line)\b/.test(question)
+      || /\b(?:code|program|script) (?:this|that|it|me|a|an)\b/.test(question)){
+    return "I keep this chat code-free. We can talk through what you're trying to do in plain language.";
+  }
   if (/\b(?:latest news|current time|current weather|weather (?:today|tomorrow|right now)|stock price right now|news today)\b/.test(question)){
     return "I don't have live information in this chat. If you share what you're looking at, I can help you make sense of it.";
   }
   if (/^(?:what did i (?:just|last) say|what was my last message)$/.test(question)){
     const previous=messages.slice(0,-1).findLast(message=>message.role==='user');
     return previous ? "You said: "+previous.content : "This is your first message in this conversation.";
+  }
+  if (/\b(?:the )?sun (?:goes|moves|turns|orbits|revolves)(?: around)? (?:the )?earth\b/.test(question)){
+    return "Earth orbits the Sun. Earth's rotation makes the Sun appear to move across the sky each day.";
+  }
+  if (/\b(?:earth is flat|flat earth|is (?:the )?earth flat)\b/.test(question)){
+    return "Earth is roughly spherical. One clue is that it casts a curved shadow on the Moon during a lunar eclipse.";
   }
   if (messages.length===1 && /^(?:tell me more|what about that|what did (?:i|we) say|what does (?:that|it) mean)$/.test(question)){
     return "What are you referring to? Give me a little context and I'll try to help.";
@@ -198,7 +262,7 @@ function ask(text){
   }
   try{
     const worker=getWorker();
-    turn.timeout=setTimeout(fail,90000);
+    turn.timeout=setTimeout(fail,420000);
     worker.onerror=fail;
     worker.onmessage=({data})=>{
       if(pending!==turn)return;
@@ -243,7 +307,7 @@ if(recognition){
 }
 mic.disabled=!recognition;
 mic.onclick=()=>{
-  synthesis?.resume();
+  unlockAudio();
   active=!active;
   muted=false;
   if(!active){pauseMic();cancelReply();refresh();return;}
@@ -298,4 +362,4 @@ byId('fresh').onclick=()=>openThread();
 try{openThread(savedThreads().find(chat=>chat.id===localStorage.getItem('mritha:active')));}
 catch{openThread();}
 warmUp();
-
+try{prepareVoice();}catch{}
