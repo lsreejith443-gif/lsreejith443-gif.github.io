@@ -3,12 +3,12 @@ const prompt = byId('prompt'), status = byId('status'), read = byId('read');
 const log = byId('log'), mic = byId('mic'), scroll = byId('scroll');
 const history = [];
 let engine, busy = false, recognition, listening = false;
-const initialStatus = 'First message downloads the model (136 MB).';
+const initialStatus = '';
 const synthesis = window.speechSynthesis;
 read.disabled = !synthesis;
-read.onchange = () => { if (!read.checked) synthesis?.cancel(); };
+read.onchange = () => { if (!read.checked) cancelSpeech(); };
 
-function drawPortrait() {
+function drawPortrait(phase = 0) {
   const ctx = byId('portrait').getContext('2d');
   if (!ctx) return;
   ctx.fillStyle = '#232c25'; ctx.fillRect(0,0,700,580);
@@ -21,7 +21,7 @@ function drawPortrait() {
     for(let col=0;col<=200;col++){
       const angle=col*Math.PI/200;
       const x=225*radius*Math.cos(angle);
-      const y=169*v+radius*(45*Math.sin(2.5*angle+3*v)+28*Math.cos(4*angle-4*v));
+      const y=169*v+radius*(45*Math.sin(2.5*angle+3*v+phase)+28*Math.cos(4*angle-4*v-phase));
       if(col===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
     }
     ctx.strokeStyle='hsl('+(255+24*row/111)+' 78% '+(68+16*Math.sin(row/111*Math.PI))+'%)';
@@ -31,9 +31,41 @@ function drawPortrait() {
 }
 drawPortrait();
 
+let utterance;
+let frame;
+function restWave(){
+  cancelAnimationFrame(frame);
+  drawPortrait();
+}
+function cancelSpeech(){
+  utterance = null;
+  synthesis?.cancel();
+  restWave();
+}
+function speak(answer){
+  const voice = new SpeechSynthesisUtterance(answer);
+  utterance = voice;
+  function animate(time){
+    if (utterance !== voice) return;
+    drawPortrait(time / 650);
+    frame = requestAnimationFrame(animate);
+  }
+  voice.onstart = voice.onresume = () => {
+    if (voice === utterance && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(animate);
+    }
+  };
+  voice.onpause = () => { if (voice === utterance) restWave(); };
+  voice.onend = voice.onerror = () => {
+    if (voice === utterance) { utterance = null; restWave(); }
+  };
+  synthesis.speak(voice);
+}
+
 function addMessage(role,text){
   const box=document.createElement('div'), label=document.createElement('b'), body=document.createElement('span');
-  box.className='message '+role; label.textContent=role==='user'?'You':'Mira'; body.textContent=text;
+  box.className='message '+role; label.textContent=role==='user'?'You':'Mritha'; body.textContent=text;
   box.append(label,body); log.append(box); scroll.scrollTop=scroll.scrollHeight;
   return body;
 }
@@ -42,12 +74,24 @@ function lock(value){
   mic.disabled=value || !recognition;
 }
 function resetWorker(){ engine?.terminate(); engine=null; }
+function getWorker(){
+  engine ??= new Worker(new URL('./engine.js?v=mritha1',import.meta.url),{type:'module'});
+  return engine;
+}
+function warmUp(){
+  try {
+    const worker = getWorker();
+    worker.onerror = () => { if (engine === worker) resetWorker(); };
+    worker.postMessage({type:'prepare'});
+  } catch { resetWorker(); }
+}
+warmUp();
 function send(){
   const text=prompt.value.trim();
   if(!text || busy || listening) return;
-  synthesis?.cancel(); byId('welcome').hidden=true;
+  cancelSpeech(); byId('welcome').hidden=true;
   const user=addMessage('user',text), reply=addMessage('assistant','…');
-  prompt.value=''; lock(true); status.textContent='Loading local model…';
+  prompt.value=''; lock(true); status.textContent='Mritha is thinking…';
   function fail(message){
     resetWorker(); user.parentNode.remove(); reply.parentNode.remove();
     byId('welcome').hidden=history.length>0;
@@ -56,7 +100,7 @@ function send(){
     lock(false);
   }
   try {
-    engine ??= new Worker(new URL('./engine.js',import.meta.url),{type:'module'});
+    getWorker();
     engine.onerror=()=>fail('Check your connection and try again.');
     engine.onmessage=({data})=>{
       if(data.error){fail(data.error);return;}
@@ -66,7 +110,7 @@ function send(){
         reply.textContent=data.answer;
         history.push({role:'user',content:text},{role:'assistant',content:data.answer});
         lock(false);status.textContent='Reply ready.';scroll.scrollTop=scroll.scrollHeight;
-        if(read.checked && synthesis) synthesis.speak(new SpeechSynthesisUtterance(data.answer));
+        if(read.checked && synthesis) speak(data.answer);
       }
     };
     engine.postMessage([...history.slice(-8),{role:'user',content:text}]);
@@ -77,7 +121,7 @@ prompt.onkeydown=event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isCompo
 byId('ideas').onclick=event=>{if(event.target.tagName==='BUTTON'){prompt.value=event.target.textContent;send();}};
 byId('fresh').onclick=()=>{
   if(listening) recognition.abort();
-  synthesis?.cancel(); if(busy) resetWorker();history.length=0;log.replaceChildren();
+  cancelSpeech(); if(busy) { resetWorker(); warmUp(); }history.length=0;log.replaceChildren();
   prompt.value='';byId('welcome').hidden=false;status.textContent=initialStatus;lock(false);prompt.focus();
 };
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -86,7 +130,7 @@ if(SpeechRecognition){
   mic.title='Your browser may send audio to its speech service. Review the transcript before sending.';
   mic.onclick=()=>{
     if(listening){recognition.stop();return;}
-    synthesis?.cancel();
+    cancelSpeech();
     try{recognition.start();}catch{status.textContent='Microphone unavailable. Try again or type a message.';}
   };
   recognition.onstart=()=>{listening=true;lock(false);mic.textContent='■ Stop dictation';status.textContent='Listening…';};
