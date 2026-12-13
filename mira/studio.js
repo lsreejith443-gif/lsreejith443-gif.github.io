@@ -116,7 +116,7 @@ function pauseMic(){
   if(listening){discard=true;recognition.abort();}
 }
 function getWorker(){
-  engine ??= new Worker(new URL('./engine.js?v=voice3',import.meta.url),{type:'module'});
+  engine ??= new Worker(new URL('./engine.js?v=voice4',import.meta.url),{type:'module'});
   return engine;
 }
 function warmUp(){
@@ -298,3 +298,4 @@ byId('fresh').onclick=()=>openThread();
 try{openThread(savedThreads().find(chat=>chat.id===localStorage.getItem('mritha:active')));}
 catch{openThread();}
 warmUp();
+
