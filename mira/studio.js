@@ -237,6 +237,10 @@ function directAnswer(messages){
   if (/\b(?:how many sides (?:does |has )?(?:a )?triangle|(?:a )?triangle (?:has|have) (?:\d+|two|three|four|five|six) sides|does (?:a )?triangle have (?:\d+|two|three|four|five|six) sides)\b/.test(question)){
     return "A triangle has three sides. A closed shape with four straight sides is called a quadrilateral.";
   }
+  const newActivity=/^i (?:just |recently )?started learning ([\p{L}][\p{L} -]{0,35}?)(?=\s+and\b|[,!.?]|$)/iu.exec(text)?.[1].trim();
+  if(newActivity){
+    return "How has learning "+newActivity+" been going for you so far?";
+  }
   if (messages.length===1 && /^(?:tell me more|what about that|what did (?:i|we) say|what does (?:that|it) mean)$/.test(question)){
     return "What are you referring to? Give me a little context and I'll try to help.";
   }

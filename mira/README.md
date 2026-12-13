@@ -31,7 +31,7 @@ Mritha is a voice-only conversational assistant. Start voice chat, speak, and pa
 
 The live tests exposed two incorrect agreements about Earth's orbit and the number of sides of a triangle. The app handles those questions directly and gives the reason. For other clearly leading questions, the output check catches familiar agreement phrases and asks for a source. This is a pattern check. It can miss other errors and can ask for a source even when a claim is true.
 
-An open-ended guitar comment also produced an unrelated animal comparison during testing. The prompt now includes an example of staying with the user's topic, and a narrow check replaces that kind of reply with a clarifying question. When you find a new off-topic answer, record the whole conversation leading up to it. Run that conversation again after changing the prompt or training data, because previous turns can affect the result.
+An open-ended guitar comment also produced irrelevant replies and confused the user's experience with Mritha's. A direct follow-up now keeps the topic when a user says they started learning an activity. The prompt also includes an example of staying with the user's topic. When you find a new off-topic answer, record the whole conversation leading up to it. Run that conversation again after changing the prompt or training data, because previous turns can affect the result.
 
 The first visit can take several minutes on a slower connection. The browser normally caches the weights after a successful download. Clearing site data or using a new browser profile can trigger another download. GitHub serves the app code and documentation. Hugging Face serves the weights, which keeps the large binaries out of the Pages repository.
 
