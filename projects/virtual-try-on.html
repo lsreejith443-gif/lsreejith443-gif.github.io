@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfaf6">
   <meta name="description" content="A browser fitting room that combines image segmentation and pose tracking to overlay a garment on a live camera feed.">
-  <title>Virtual Try-On 2.0 Alpha | Sreejith L</title>
+  <title>Virtual Try-On 3.0 Beta | Sreejith L</title>
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css?v=9b17647c95">
 </head>
@@ -22,16 +22,16 @@
   <main class="case shell" id="main">
     <a class="case-back" href="../#work">Back to the pinboard</a>
     <div class="case-content">
-      <img class="project-capture case-capture" src="../assets/virtual-try-on-2.png" width="1340" height="900" alt="Garment upload and fit controls in Virtual Try-On 2.0 Alpha.">
+      <img class="project-capture case-capture" src="../assets/virtual-try-on-3.png" width="920" height="618" alt="Virtual Try-On 3.0 Beta fitting an extracted red dress to a simulated camera feed.">
       <article>
-        <h1>Virtual Try-On 2.0 Alpha</h1>
-        <p class="look-name">Live pose tracking &amp; garment cutouts</p>
-        <p>I wanted a dress photo to follow someone as they moved. My first version stretched the whole garment between the shoulders and hips. That made long dresses end at the hips.</p>
-        <p>In 2.0, I use MediaPipe to track the shoulders, hips and body outline. WebGL adjusts the garment across the torso while keeping the skirt below the hips. A small brush lets you erase stray background pixels or restore missing fabric.</p>
-        <p>Allow camera access and upload a front-facing photo of a dress or top. Compare the overlay with the original feed and save a PNG. The browser processes the images locally. The preview shows placement and proportions, not a clothing size.</p>
+        <h1>Virtual Try-On 3.0 Beta</h1>
+        <p class="look-name">Clothing segmentation &amp; live pose tracking</p>
+        <p>A product photo often shows someone wearing the garment. When I tried removing the background, the person stayed in the cutout. I needed a model that could tell fabric from skin, hair and other clothing.</p>
+        <p>I run SegFormer in a browser worker to isolate a dress or top. MediaPipe finds the shoulders and hips, then WebGL adjusts the cutout as the person moves. The image shows a test with a simulated camera.</p>
+        <p>Upload a front-facing photo, check the cutout and start the camera. Images stay on your device. The preview estimates placement in 2D, so clothes underneath can show through and hidden fabric stays hidden.</p>
         <div class="case-links">
-          <a class="plain-link" href="https://lsreejith443-gif.github.io/virtual-try-on/">Open live demo</a>
-          <a class="plain-link" href="https://github.com/lsreejith443-gif/virtual-try-on">View source code</a>
+          <a class="plain-link" href="https://lsreejith443-gif.github.io/virtual-try-on-3.0-beta/">Open live demo</a>
+          <a class="plain-link" href="https://github.com/lsreejith443-gif/virtual-try-on-3.0-beta">View source code</a>
         </div>
       </article>
     </div>
