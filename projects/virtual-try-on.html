@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfaf6">
   <meta name="description" content="A browser fitting room that combines image segmentation and pose tracking to overlay a garment on a live camera feed.">
-  <title>Virtual Try-On | Sreejith L</title>
+  <title>Virtual Try-On 2.0 Alpha | Sreejith L</title>
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css?v=9b17647c95">
 </head>
@@ -22,13 +22,13 @@
   <main class="case shell" id="main">
     <a class="case-back" href="../#work">Back to the pinboard</a>
     <div class="case-content">
-      <img class="project-capture case-capture" src="../assets/virtual-try-on.jpg" width="1080" height="1030" alt="Garment upload and fit controls in Virtual Try-On.">
+      <img class="project-capture case-capture" src="../assets/virtual-try-on-2.png" width="1340" height="900" alt="Garment upload and fit controls in Virtual Try-On 2.0 Alpha.">
       <article>
-        <h1>Virtual Try-On</h1>
-        <p class="look-name">Image segmentation &amp; pose tracking</p>
-        <p>I built this to see how a segmentation model could work inside a website made with HTML, CSS, and JavaScript. The model separates an uploaded garment from its background.</p>
-        <p>MediaPipe tracks shoulders and hips on the live camera feed, and a canvas draws the garment over the body. You can reposition, resize, or flip it and save a snapshot.</p>
-        <p>The live demo needs camera permission. Upload a garment image to start fitting.</p>
+        <h1>Virtual Try-On 2.0 Alpha</h1>
+        <p class="look-name">Live pose tracking &amp; garment cutouts</p>
+        <p>I wanted a dress photo to follow someone as they moved. My first version stretched the whole garment between the shoulders and hips. That made long dresses end at the hips.</p>
+        <p>In 2.0, I use MediaPipe to track the shoulders, hips and body outline. WebGL adjusts the garment across the torso while keeping the skirt below the hips. A small brush lets you erase stray background pixels or restore missing fabric.</p>
+        <p>Allow camera access and upload a front-facing photo of a dress or top. Compare the overlay with the original feed and save a PNG. The browser processes the images locally. The preview shows placement and proportions, not a clothing size.</p>
         <div class="case-links">
           <a class="plain-link" href="https://lsreejith443-gif.github.io/virtual-try-on/">Open live demo</a>
           <a class="plain-link" href="https://github.com/lsreejith443-gif/virtual-try-on">View source code</a>

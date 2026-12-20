@@ -9,7 +9,7 @@ A static portfolio with a project pinboard, four Python learning examples, and a
 | Project | What to try | Links |
 | --- | --- | --- |
 | Mritha Voice Chat | Talk with an on-device voice assistant and view the conversation transcript. | [Case study](projects/mritha.html) · [Live app](https://lsreejith443-gif.github.io/mritha-voice-chat/) · [Source](https://github.com/lsreejith443-gif/mritha-voice-chat) |
-| Virtual Try-On | Preview a garment and adjust the fit. | [Case study](projects/virtual-try-on.html) · [Live app](https://lsreejith443-gif.github.io/virtual-try-on/) |
+| Virtual Try-On 2.0 Alpha | Track a garment on live video, edit its edges and save a snapshot. | [Case study](projects/virtual-try-on.html) · [Live app](https://lsreejith443-gif.github.io/virtual-try-on/) |
 | Ruby Reverie | Tap the glass rose to reveal the letter. | [Case study](projects/ruby-reverie.html) · [Live app](https://lsreejith443-gif.github.io/ROSELOVE/) |
 | Candle Light | Toggle the candle flame. | [Case study](projects/candle-light.html) · [Live app](https://lsreejith443-gif.github.io/candle-on-off/) |
 
