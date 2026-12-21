@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfaf6">
-  <meta name="description" content="A voice-only AI assistant with on-device replies, speech playback, and local conversation history.">
+  <meta name="description" content="A browser voice assistant with a responsive waveform, spoken replies and conversation history.">
   <title>Mritha Voice Chat | Sreejith L</title>
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css?v=9b17647c95">
@@ -22,12 +22,16 @@
   <main class="case shell" id="main">
     <a class="case-back" href="../#work">Back to the pinboard</a>
     <div class="case-content">
-      <img class="project-capture case-capture" src="../assets/mritha-voice.png" width="1100" height="730" alt="Mritha’s voice controls and a sample conversation transcript.">
+      <picture>
+        <source media="(max-width: 520px)" srcset="../assets/mritha-mobile.webp" width="390" height="844">
+        <img class="project-capture case-capture" src="../assets/mritha-chat.webp" width="1340" height="820" alt="Mritha’s waveform, microphone and playback controls, and conversation history.">
+      </picture>
       <article>
         <h1>Mritha Voice Chat</h1>
-        <p class="look-name">On-device voice assistant</p>
-        <p>I built Mritha as a voice-only AI assistant. The browser transcribes speech and keeps a local conversation history. Mritha corrects common transcription errors and can ask you to repeat an unclear question.</p>
-        <p>Common questions and basic arithmetic use built-in answers. Other replies run through Qwen on the device. Mritha speaks using an available local female browser voice or Kokoro. The live demo asks visitors to confirm they are 18 or older.</p>
+        <p class="look-name">Voice chat with a live waveform</p>
+        <p>When a voice assistant goes quiet, it’s hard to tell whether it heard you. I redesigned Mritha so the waveform and status text show when it’s listening, thinking or speaking. You can pause the animation without interrupting the conversation.</p>
+        <p>On phones, the controls sit above the transcript so you can mute the mic or stop a reply without scrolling. Mritha saves chats in your browser and can use the default voice if a local English voice is unavailable.</p>
+        <p>The 18+ demo runs Qwen in your browser after you approve the download. My local build uses Gemma through Ollama. The browser may use online services for speech recognition and playback.</p>
         <div class="case-links">
           <a class="plain-link" href="https://lsreejith443-gif.github.io/mritha-voice-chat/">Open voice chat</a>
           <a class="plain-link" href="https://github.com/lsreejith443-gif/mritha-voice-chat">View source code</a>
