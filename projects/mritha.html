@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfaf6">
-  <meta name="description" content="A voice assistant with Gemma 4 on Cloudflare, optional on-device Qwen and a daily usage tracker.">
+  <meta name="description" content="Talk to Gemma 4 on Cloudflare or run Qwen in your browser. No account required.">
   <title>Mritha Voice Chat | Sreejith L</title>
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../styles.css?v=9b17647c95">
@@ -30,8 +30,8 @@
         <h1>Mritha Voice Chat</h1>
         <p class="look-name">Gemma 4 on Cloudflare and Qwen on your device</p>
         <p>When a voice assistant goes quiet, it’s hard to tell whether it heard you. I redesigned Mritha so the waveform and status text show when it’s listening, thinking or speaking. You can pause the animation without interrupting the conversation.</p>
-        <p>I built a username and password login for Gemma 4. A Cloudflare Worker checks the account’s daily time window in D1 before sending a question to Workers AI. Refreshing the page or changing devices keeps the same 15-minute window. The usage panel shows start times and request counts.</p>
-        <p>Adults can also use Qwen without signing in after approving a model download. Transcripts stay in the browser. Gemma receives recent conversation text, and the browser may use online speech services.</p>
+        <p>Mritha works without an account or a session timer. For Gemma 4, I built a Cloudflare Worker that sends recent conversation text to Workers AI. The browser reads the reply aloud, then resumes listening.</p>
+        <p>Adults can also choose Qwen. It runs on the device after an optional model download. Transcripts stay in the browser, which may use online speech services.</p>
         <div class="case-links">
           <a class="plain-link" href="https://mritha-voice.sreejithlekshmanan2008.workers.dev/">Open voice chat</a>
           <a class="plain-link" href="https://github.com/lsreejith443-gif/mritha-voice-chat">Original GitHub version</a>
