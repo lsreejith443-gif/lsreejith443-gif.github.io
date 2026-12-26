@@ -8,6 +8,7 @@ A static portfolio with a project pinboard, four Python learning examples, and a
 
 | Project | What to try | Links |
 | --- | --- | --- |
+| **StudyPlan AI** | Prioritize assignments, track deadlines and generate study guides with Qwen in your browser. | [Live app](https://lsreejith443-gif.github.io/studyplan-ai-wasm/) · [Case study](projects/studyplan.html) · [Source](https://github.com/lsreejith443-gif/studyplan-ai-wasm) |
 | Mritha Voice Chat | Follow the waveform as Mritha listens and replies, then revisit conversations saved in your browser. | [Case study](projects/mritha.html) · [Live app](https://lsreejith443-gif.github.io/mritha-voice-chat/) · [Source](https://github.com/lsreejith443-gif/mritha-voice-chat) |
 | Virtual Try-On 3.0 Beta | Extract a dress or top from a photo, even when someone is wearing it, and try it on with live pose tracking. | [Case study](projects/virtual-try-on.html) · [Live app](https://lsreejith443-gif.github.io/virtual-try-on-3.0-beta/) |
 | Ruby Reverie | Tap the glass rose to reveal the letter. | [Case study](projects/ruby-reverie.html) · [Live app](https://lsreejith443-gif.github.io/ROSELOVE/) |
