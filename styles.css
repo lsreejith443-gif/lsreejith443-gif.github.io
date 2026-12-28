@@ -385,7 +385,7 @@ html.motion-paused::view-transition-old(root), html.motion-paused::view-transiti
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
 
-/* All faces share the tallest grid row, including the two reserved sides. */
+/* All six faces share the tallest grid row. */
 .work { padding-top: clamp(2rem, 4vw, 3.6rem); }
 .board-picker { display: flex; align-items: center; gap: .6rem; }
 .board-header { margin-bottom: 1.45rem; }
@@ -404,7 +404,7 @@ html.motion-paused::view-transition-old(root), html.motion-paused::view-transiti
   color: var(--blue); display: flex; align-items: center; gap: 1rem;
 }
 .board-face > h3::after { content: ""; flex: 1; border-bottom: 1px solid #23294340; }
-.board-empty { display: grid; place-items: center; flex: 1; font: .95rem var(--mono); color: var(--muted); }
+.board-empty { text-align: center; line-height: 1.6; display: grid; place-items: center; flex: 1; font: .95rem var(--mono); color: var(--muted); }
 .board-face:empty { display: none; }
 .rotating .board-window {
   overflow: hidden; border-radius: 12px; background: #44473f;
@@ -430,7 +430,18 @@ html.motion-paused::view-transition-old(root), html.motion-paused::view-transiti
 .board-window .project { width: 30%; margin: 0; min-width: 0; }
 .board-window .print { -webkit-user-drag: none; }
 .board-window img { pointer-events: none; }
-@media (max-width: 920px) {
+.milestone {
+  width: min(100%, 19rem); padding: 1.6rem; background: #fffef8;
+  box-shadow: 0 2px 3px #302a2224, 1px 14px 16px -10px #332b2344;
+}
+.milestone .stamp {
+  display: inline-block; border: 2px solid; padding: .25rem .6rem;
+  transform: rotate(-3deg); color: var(--rust); font: 700 .85rem var(--mono);
+}
+.milestone h4 { margin: 1.2rem 0 .35rem; font-size: 1.25rem; }
+.milestone p + p { margin-top: .7rem; }
+@media (min-width: 761px) and (max-width: 1199px) {
+  .board-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .board-picker button { padding-inline: .55rem; font-size: .75rem; }
   .board-picker { gap: .28rem; }
 }
