@@ -1,0 +1,86 @@
+{
+  "name": "Sreejith L",
+  "location": "Kottayam, Kerala, India",
+  "email": "sreejith443@gmail.com",
+  "profiles": {
+    "GitHub": "https://github.com/lsreejith443-gif",
+    "LinkedIn": "https://www.linkedin.com/in/sreejith-l-b655a9426/",
+    "Portfolio": "https://lsreejith443-gif.github.io/"
+  },
+  "education": {
+    "college": "Mangalam College of Engineering",
+    "degree": "Bachelor of Technology (B.Tech) in Computer Science and Engineering",
+    "status": "In progress"
+  },
+  "skills": {
+    "Languages": "Python, JavaScript, Rust, HTML, CSS",
+    "Machine learning": "TensorFlow, Keras, PyTorch, NumPy, pandas, Transformers.js, ONNX Runtime",
+    "Computer vision": "Image classification, semantic segmentation, pose estimation, MediaPipe",
+    "Tools and platforms": "Git, GitHub, Cloudflare Workers, WebAssembly, WebGPU, Codex, Claude Code"
+  },
+  "experience": [],
+  "projects": [
+    {
+      "title": "Virtual Try-On 3.0 Beta",
+      "tools": "SegFormer, MediaPipe, WebGL",
+      "links": {
+        "Demo": "https://lsreejith443-gif.github.io/virtual-try-on-3.0-beta/",
+        "Code": "https://github.com/lsreejith443-gif/virtual-try-on-3.0-beta"
+      },
+      "bullets": [
+        "Used SegFormer in a browser worker to isolate a dress or top from a photo, including photos of a person wearing the garment.",
+        "Tracked shoulder and hip landmarks with MediaPipe to align the garment with a moving person in a live webcam preview."
+      ]
+    },
+    {
+      "title": "StudyPlan AI",
+      "tools": "Transformers.js, WebGPU, WebAssembly",
+      "links": {
+        "Demo": "https://lsreejith443-gif.github.io/studyplan-ai-wasm/",
+        "Code": "https://github.com/lsreejith443-gif/studyplan-ai-wasm"
+      },
+      "bullets": [
+        "Integrated Qwen2.5-0.5B-Instruct into a task planner so students can generate study guides in their browser without an API key.",
+        "Ran inference in a Web Worker with WebGPU acceleration and a WebAssembly fallback. Added local storage and JSON export for tasks and notes."
+      ]
+    },
+    {
+      "title": "Mritha Voice Chat",
+      "tools": "JavaScript, Cloudflare Workers, Qwen",
+      "links": {
+        "Demo": "https://mritha-voice.sreejithlekshmanan2008.workers.dev/",
+        "Case study": "https://lsreejith443-gif.github.io/projects/mritha.html"
+      },
+      "bullets": [
+        "Built a voice assistant that runs on Cloudflare Workers AI or locally with Qwen.",
+        "Connected speech recognition and playback so listening resumes after each spoken reply. Added visual indicators for listening, processing and speaking."
+      ]
+    },
+    {
+      "title": "Linear Regression Lab",
+      "tools": "Python, PyTorch, JavaScript",
+      "links": {
+        "Demo": "https://lsreejith443-gif.github.io/#contact",
+        "PyTorch code": "https://github.com/lsreejith443-gif/lsreejith443-gif.github.io/blob/main/skills/linear_regression.py"
+      },
+      "bullets": [
+        "Implemented gradient descent in JavaScript and built a chart that replays each training step. On five sample points, the default run reduced mean squared error from 9.19 to 0.11 in 18 steps.",
+        "Wrote a PyTorch example that predicts a value outside the training range."
+      ]
+    }
+  ],
+  "hackathons": [],
+  "training": [
+    {
+      "title": "Open Science Essentials",
+      "provider": "NASA",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7498018500297261057/"
+    },
+    {
+      "title": "Introduction to generative AI and agents",
+      "provider": "Microsoft Learn",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7501955593088167938/"
+    }
+  ],
+  "summary": "Computer science student focused on AI and machine learning engineering. I build browser applications that track movement, recognize speech and run language models on the device."
+}

@@ -4,6 +4,10 @@
 
 A static portfolio with a project pinboard, four Python learning examples, and an interactive linear regression demo.
 
+## Resume
+
+[Open the PDF](resume/Sreejith-L-Resume.pdf) · [Edit the content](resume/resume.json) · [Build instructions](resume/README.md)
+
 ## Projects
 
 | Project | What to try | Links |
@@ -17,6 +21,6 @@ A static portfolio with a project pinboard, four Python learning examples, and a
 
 ## Run locally
 
-Serve the repository root with any static web server, or open `index.html` directly. GitHub Pages publishes the root of `main`. The decorative motion respects reduced-motion settings and can be paused in the footer.
+Serve the repository root with any static web server, or open `index.html` directly. GitHub Pages publishes the root of `main`. The pinboard changes categories manually. Swipe, drag, or use the category buttons. The footer links to the resume.
 
 The `skills/` folder contains standalone Python, NumPy, pandas, and PyTorch examples. Each example page lists its dependencies and a local run command.

@@ -1,219 +1,9 @@
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const bench = document.querySelector(".bench");
-const hero = bench.closest(".hero");
-const benchPicture = bench.querySelector(".bench-picture");
-const wave = bench.querySelector(".bench-wave");
-const waveContext = wave.getContext("2d");
-let waveFrame = 0;
-let motionPaused = false;
-
-function drawWave(time) {
-  const { width, height } = wave;
-  const isDark = hero.classList.contains("darkroom");
-  waveContext.clearRect(0, 0, width, height);
-  for (let band = 0; band < 5; band += 1) {
-    waveContext.beginPath();
-    waveContext.strokeStyle = isDark ? "rgba(240,244,248,.28)" : "rgba(50,74,113,.19)";
-    waveContext.lineWidth = 1.7;
-    for (let x = 0; x <= width; x += 5) {
-      const ratio = x / width;
-      const ramp = Math.sin(Math.PI * ratio);
-      const phase = ratio * 11 - time / 920 + band * .19;
-      const y = height * .52 + ramp * Math.sin(phase) * (37 + band * 10) + band * 6;
-      if (x === 0) waveContext.moveTo(x, y);
-      else waveContext.lineTo(x, y);
-    }
-    waveContext.stroke();
-  }
-}
-
-function startWave() {
-  cancelAnimationFrame(waveFrame);
-  drawWave(0);
-  if (reducedMotion.matches || motionPaused) return;
-  const started = performance.now();
-  function animate(now) {
-    drawWave(now - started);
-    if (now - started < 4300) waveFrame = requestAnimationFrame(animate);
-  }
-  waveFrame = requestAnimationFrame(animate);
-}
-
-benchPicture.addEventListener("click", (event) => {
-  const bounds = benchPicture.getBoundingClientRect();
-  if (event.detail && bounds.width && bounds.height) {
-    const relative = (value, edge, size) => Math.max(0, Math.min(100, (value - edge) / size * 100)) + "%";
-    benchPicture.style.setProperty("--reveal-x", relative(event.clientX, bounds.left, bounds.width));
-    benchPicture.style.setProperty("--reveal-y", relative(event.clientY, bounds.top, bounds.height));
-  } else {
-    benchPicture.style.removeProperty("--reveal-x");
-    benchPicture.style.removeProperty("--reveal-y");
-  }
+const hero = document.querySelector(".hero");
+const benchPicture = document.querySelector(".bench-picture");
+benchPicture.addEventListener("click", () => {
   const darkroom = hero.classList.toggle("darkroom");
   benchPicture.setAttribute("aria-pressed", String(darkroom));
-  startWave();
-  typeIntroduction();
-});
-bench.addEventListener("pointerenter", (event) => {
-  if (event.pointerType === "mouse") startWave();
-});
-reducedMotion.addEventListener("change", startWave);
-startWave();
-
-const typedIntro = document.querySelector(".typed-intro");
-const introduction = typedIntro.textContent;
-let typingTimer;
-
-function typeIntroduction() {
-  clearTimeout(typingTimer);
-  if (reducedMotion.matches || motionPaused) {
-    typedIntro.textContent = introduction;
-    typedIntro.classList.remove("is-typing");
-    return;
-  }
-
-  typedIntro.classList.add("is-typing");
-  typedIntro.textContent = "";
-  let length = 0;
-  const phases = [
-    { target: introduction.length, delay: 58, hold: 720 },
-    { target: 0, delay: 31, hold: 160 },
-    { target: introduction.length, delay: 58, hold: 250 },
-  ];
-  let phaseIndex = 0;
-  function step() {
-    const phase = phases[phaseIndex];
-    if (!phase) {
-      typedIntro.classList.remove("is-typing");
-      return;
-    }
-    if (length === phase.target) {
-      phaseIndex += 1;
-      typingTimer = setTimeout(step, phase.hold);
-      return;
-    }
-    length += Math.sign(phase.target - length);
-    typedIntro.textContent = introduction.slice(0, length);
-    typingTimer = setTimeout(step, phase.delay);
-  }
-  typingTimer = setTimeout(step, 130);
-}
-reducedMotion.addEventListener("change", typeIntroduction);
-typeIntroduction();
-
-const motionToggle = document.querySelector(".motion-toggle");
-const desktopWheel = matchMedia("(min-width: 760px) and (hover: hover) and (pointer: fine)");
-const scrollSections = Array.from(document.querySelectorAll("main > section"));
-const header = document.querySelector(".site-head");
-let scrollFrame = 0;
-let scrollGoal = 0;
-let lastWheel = -Infinity;
-let lastScrollFrame = 0;
-let wheelDirection = 0;
-let scrollGate;
-
-function stopWeightedScroll() {
-  cancelAnimationFrame(scrollFrame);
-  scrollFrame = 0;
-  lastWheel = -Infinity;
-  scrollGate = null;
-}
-
-function findSectionGate(y, direction, limit) {
-  const headerHeight = header.offsetHeight;
-  const stops = scrollSections.map((section, index) => index === 0 ? 0 :
-    Math.min(limit, Math.max(0, section.getBoundingClientRect().top + y - headerHeight)));
-  const index = stops.findIndex((stop) => Math.abs(stop - y) <= 14);
-  const from = stops[index];
-  const to = stops[index + direction];
-  const distance = Math.abs(to - from);
-  if (index < 0 || distance < 65 || distance > innerHeight * 1.14 || !Number.isFinite(distance)) return null;
-  return { from, to, pressure: 0, released: false };
-}
-
-function easeScroll(now) {
-  const idle = now - lastWheel > 180;
-  if (idle && scrollGate && !scrollGate.released) {
-    scrollGoal = scrollGate.from;
-    scrollGate = null;
-  }
-  const elapsed = Math.min(33, now - lastScrollFrame);
-  lastScrollFrame = now;
-  const distance = scrollGoal - scrollY;
-  if (Math.abs(distance) > 1) {
-    const shift = Math.sign(distance) * Math.max(1, Math.abs(distance) * (1 - Math.exp(-elapsed / 96)));
-    window.scrollTo({ top: scrollY + shift, behavior: "instant" });
-  } else {
-    window.scrollTo({ top: scrollGoal, behavior: "instant" });
-  }
-  scrollFrame = Math.abs(distance) > 1 || !idle ? requestAnimationFrame(easeScroll) : 0;
-}
-
-function weightedWheel(event) {
-  if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.shiftKey ||
-      Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
-      event.target.closest?.("input, select, textarea, [contenteditable]")) return;
-  const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
-  const delta = event.deltaY * multiplier;
-  const direction = Math.sign(delta);
-  const limit = document.documentElement.scrollHeight - innerHeight;
-  if ((scrollY <= 0 && direction < 0) || (scrollY >= limit - 1 && direction > 0)) return;
-  event.preventDefault();
-  const now = performance.now();
-  if (now - lastWheel > 220 || direction !== wheelDirection) {
-    scrollGoal = scrollY;
-    scrollGate = findSectionGate(scrollY, direction, limit);
-  }
-  lastWheel = now;
-  wheelDirection = direction;
-  if (scrollGate) {
-    scrollGate.pressure += Math.abs(delta);
-    scrollGate.released = scrollGate.pressure >= 76;
-    scrollGoal = scrollGate.released ? scrollGate.to : scrollGate.from + direction * scrollGate.pressure * .15;
-  } else {
-    scrollGoal = Math.max(0, Math.min(limit, scrollGoal + delta * .86));
-  }
-  if (!scrollFrame) {
-    lastScrollFrame = now;
-    scrollFrame = requestAnimationFrame(easeScroll);
-  }
-}
-
-function syncWeightedScroll() {
-  if (desktopWheel.matches && !reducedMotion.matches && !motionPaused) {
-    window.addEventListener("wheel", weightedWheel, { passive: false });
-  } else {
-    window.removeEventListener("wheel", weightedWheel);
-    stopWeightedScroll();
-  }
-}
-
-desktopWheel.addEventListener("change", syncWeightedScroll);
-window.addEventListener("pointerdown", stopWeightedScroll, { passive: true });
-window.addEventListener("keydown", stopWeightedScroll);
-window.addEventListener("hashchange", stopWeightedScroll);
-syncWeightedScroll();
-
-const motionObserver = new IntersectionObserver((entries) => {
-  for (const entry of entries) entry.target.classList.toggle("in-view", entry.isIntersecting);
-}, { threshold: .12 });
-
-for (const stage of document.querySelectorAll(".bench, .project")) {
-  motionObserver.observe(stage);
-}
-
-motionToggle.hidden = reducedMotion.matches;
-motionToggle.addEventListener("click", () => {
-  motionPaused = !motionPaused;
-  document.documentElement.classList.toggle("motion-paused", motionPaused);
-  motionToggle.setAttribute("aria-pressed", String(motionPaused));
-  startWave();
-  typeIntroduction();
-  syncWeightedScroll();
-});
-reducedMotion.addEventListener("change", () => {
-  motionToggle.hidden = reducedMotion.matches;
-  syncWeightedScroll();
 });
 
 const lab = document.querySelector(".model-lab");
@@ -311,7 +101,7 @@ controls.addEventListener("submit", (event) => {
   let step = 0;
 
   function showNextStep() {
-    if (reducedMotion.matches || motionPaused) step = steps;
+    if (reducedMotion.matches) step = steps;
     showModelStep(step);
     if (step < steps) {
       step += 1;
@@ -418,7 +208,7 @@ function initPinboard(board) {
   const count = faces.length;
   const step = 360 / count;
   const wrap = n => (n % count + count) % count;
-  const still = () => reducedMotion.matches || motionPaused;
+  const still = () => reducedMotion.matches;
   const names = faces.map(face => face.querySelector("h3")?.textContent || "Blank");
   let target = 0;
   try {
@@ -445,14 +235,13 @@ function initPinboard(board) {
     return button;
   });
 
-  function select(automatic = false) {
+  function select() {
     const active = wrap(target);
     faces.forEach((face, i) => {
       if (i !== active && face.contains(document.activeElement)) buttons[active].focus({preventScroll:true});
       face.inert = i !== active;
       buttons[i].setAttribute("aria-current", String(i === active));
     });
-    status.setAttribute("aria-live", automatic ? "off" : "polite");
     status.textContent = buttons[active].getAttribute("aria-label");
     try { sessionStorage.setItem("pinboard", String(active)); } catch {}
   }
@@ -474,12 +263,11 @@ function initPinboard(board) {
     });
     render(position);
   }
-  function go(next, automatic = false) {
+  function go(next) {
     if (drag) return;
     cancelAnimationFrame(frame);
     target = next;
-    select(automatic);
-    scheduleRotation();
+    select();
     const start = position, distance = target - start, began = performance.now();
     const duration = Math.min(860, 230 + Math.abs(distance) * 360);
     function tick(now) {
@@ -553,64 +341,6 @@ function initPinboard(board) {
     wheel += e.deltaX * (e.deltaMode ? 16 : 1);
     if (!moved && Math.abs(wheel) > 38) { moved = true; go(target + Math.sign(wheel)); }
   }, {passive:false});
-
-  // One timer per pinboard. Manual navigation starts a fresh five-second interval.
-  const rotation = document.createElement("button");
-  rotation.type = "button";
-  rotation.className = "rotation-toggle";
-  picker.after(rotation);
-  let timer, visible = false, paused = false, keyboardFocus = false;
-  const interval = 5000;
-
-  function scheduleRotation() {
-    clearTimeout(timer);
-    if (!visible || document.hidden || still() || paused || keyboardFocus || drag) return;
-    timer = setTimeout(() => {
-      if (document.hidden || drag || still()) return;
-      go(target + 1, true);
-    }, interval);
-  }
-
-  function syncRotation() {
-    rotation.hidden = still();
-    rotation.textContent = paused ? "Resume rotation" : "Pause rotation";
-    scheduleRotation();
-  }
-  rotation.addEventListener("click", () => {
-    paused = !paused;
-    syncRotation();
-  });
-  board.addEventListener("focusin", e => {
-    keyboardFocus = e.target !== rotation && e.target.matches(":focus-visible");
-    scheduleRotation();
-  });
-  board.addEventListener("focusout", () => {
-    keyboardFocus = false;
-    scheduleRotation();
-  });
-  let pressedPointer = null;
-  board.addEventListener("pointerdown", event => {
-    if (!event.isPrimary) return;
-    pressedPointer = event.pointerId;
-    keyboardFocus = false;
-    clearTimeout(timer);
-  });
-  board.addEventListener("click", scheduleRotation);
-  for (const type of ["pointerup", "pointercancel"]) {
-    window.addEventListener(type, event => {
-      if (pressedPointer !== event.pointerId) return;
-      pressedPointer = null;
-      scheduleRotation();
-    });
-  }
-  document.addEventListener("visibilitychange", scheduleRotation);
-  document.querySelector(".motion-toggle")?.addEventListener("click", syncRotation);
-  reducedMotion.addEventListener("change", syncRotation);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.intersectionRatio >= .25;
-    scheduleRotation();
-  }, { threshold: .25 }).observe(viewport);
-  syncRotation();
 
   board.classList.add("rotating");
   picker.hidden = false;

@@ -13,7 +13,7 @@
   --out: cubic-bezier(.215,.61,.355,1);
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+
 body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 "DM Sans", system-ui, sans-serif; }
 [hidden] { display: none !important; }
 a { color: inherit; text-underline-offset: .23em; }
@@ -200,7 +200,7 @@ h3 { line-height: 1.2; }
 .contact-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; margin-top: .8rem; }
 .contact-links a { font: 700 1.02rem var(--mono); color: var(--blue); padding: .4rem .5rem; }
 .contact-links a:nth-child(2) { color: var(--rust); }
-.site-foot { display: flex; align-items: center; justify-content: space-between; padding-block: 1.1rem; }
+.site-foot { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; padding-block: 1.1rem; }
 
 .case { padding-block: clamp(2rem,7vw,6rem); }
 .case-back { display: inline-block; margin-bottom: 1.65rem; color: var(--blue); font: 700 .9rem var(--mono); }
@@ -230,7 +230,7 @@ h3 { line-height: 1.2; }
   .print { transition: none; }
 }
 .hero-copy p { margin-top: .65rem; color: var(--muted); text-wrap: balance; }
-.hero { isolation: isolate; transition: background-color 380ms ease, color 380ms ease; }
+.hero { isolation: isolate; }
 .bench-art { position: relative; }
 .bench-mono {
   position: absolute;
@@ -239,30 +239,12 @@ h3 { line-height: 1.2; }
   height: auto;
   filter: grayscale(1) contrast(1.04);
   clip-path: circle(0% at var(--reveal-x, 50%) var(--reveal-y, 50%));
-  transition: clip-path 660ms cubic-bezier(.22, .75, .26, 1);
-}
-@keyframes workbench-arrival {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  46% { transform: translateY(-5px) rotate(-.65deg); }
-}
-.bench-wave {
-  position: absolute;
-  pointer-events: none;
-  width: 129%;
-  max-width: none;
-  height: 45%;
-  left: -14.5%;
-  top: 32%;
-  filter: none;
 }
 .hero { overflow: clip; }
 .hero.darkroom { background: #202226; color: #f4f4f2; }
 .hero.darkroom .hero-copy p, .hero.darkroom .section-jump { color: #e1e1dc; }
 .hero.darkroom .bench-mono { clip-path: circle(150% at var(--reveal-x, 50%) var(--reveal-y, 50%)); }
 .hero.darkroom :focus-visible { outline-color: #d7e6ec; }
-.typed-intro { display: inline-block; min-height: 1.13em; }
-.typed-intro.is-typing::after { content: ""; display: inline-block; height: .8em; width: .055em; margin-left: .1em; background: currentColor; vertical-align: -.02em; }
-
 .project-capture {
   width: 100%;
   aspect-ratio: 1.2;
@@ -356,34 +338,7 @@ h3 { line-height: 1.2; }
   .hero, .bench-mono { transition: none; }
 }
 
-@view-transition { navigation: auto; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 280ms; animation-timing-function: ease-in-out; }
 
-.motion-toggle { padding: .3rem .45rem; border: 0; background: transparent; text-decoration: underline; text-underline-offset: .2em; font-size: .82rem; cursor: pointer; }
-.motion-toggle[aria-pressed="true"] { color: var(--rust); }
-
-.bench.in-view .bench-picture { animation: workbench-arrival 6.2s ease-in-out infinite; }
-.project.in-view .print-paper { animation: print-sway var(--swing) var(--phase) ease-in-out infinite; }
-
-@keyframes print-sway {
-  0%, 100% { rotate: -1.8deg; }
-  53% { rotate: 1.9deg; }
-}
-
-.project.in-view .print:focus-visible .print-paper { animation-play-state: paused; }
-@media (hover: hover) and (pointer: fine) {
-  .project.in-view .print:hover .print-paper { animation-play-state: paused; }
-}
-.motion-paused { scroll-behavior: auto; }
-html.motion-paused::view-transition-old(root), html.motion-paused::view-transition-new(root) { animation: none; }
-.motion-paused .bench-mono { transition: none; }
-.motion-paused .bench.in-view .bench-picture,
-.motion-paused .project.in-view .print-paper { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .bench.in-view .bench-picture,
-  .project.in-view .print-paper,
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-}
 
 /* All six faces share the tallest grid row. */
 .work { padding-top: clamp(2rem, 4vw, 3.6rem); }
@@ -514,20 +469,14 @@ html.motion-paused::view-transition-old(root), html.motion-paused::view-transiti
 @media (prefers-reduced-motion: reduce) {
   .board-window .page-mask .projects { transition: none; }
 }
-.motion-paused .board-window .page-mask .projects { transition: none; }
-.rotation-toggle {
-  display: block;
-  margin: .4rem auto 0;
-  padding: .6rem 1rem;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  color: var(--blue);
-  font: 700 .82rem var(--mono);
-  text-decoration: underline;
-  text-underline-offset: .25em;
+
+.resume-link {
+  display: inline-block;
+  font: 700 .94rem var(--mono);
+  text-decoration: none;
+  background: var(--blue);
+  color: white;
+  padding: .65rem 1.2rem;
+  border-radius: .35rem;
 }
-.rotation-toggle:hover { color: var(--rust); }
-@media (prefers-reduced-motion: reduce) {
-  .rotation-toggle { display: none; }
-}
+.resume-link:hover { background: var(--rust); }
