@@ -98,17 +98,10 @@ h3 { line-height: 1.2; }
   border-block: 1px solid #d2d6c7;
   padding: clamp(3.8rem, 8vw, 7rem) 0 2rem;
 }
-.projects {
-  display: grid;
-  grid-template-columns: 1.1fr .93fr 1fr;
-  align-items: start;
-  gap: clamp(1.4rem,5vw,5.2rem);
-  padding: 3.5rem .6rem 1.5rem;
-}
 .project { position: relative; }
 .project-fit { --angle: -3deg; --swing: 4.7s; --phase: -.8s; }
-.project-rose { --angle: 3deg; --swing: 5.6s; --phase: -2.7s; margin-top: 4.25rem; }
-.project-candle { --angle: -2deg; --swing: 5.1s; --phase: -3.3s; margin-top: .9rem; }
+.project-rose { --angle: 3deg; --swing: 5.6s; --phase: -2.7s; }
+.project-candle { --angle: -2deg; --swing: 5.1s; --phase: -3.3s; }
 .print {
   display: block;
   color: var(--ink);
@@ -139,7 +132,7 @@ h3 { line-height: 1.2; }
   box-shadow: 1px 2px 1px #514733a8, 2px 4px 3px #332b2366;
   pointer-events: none;
 }
-.print h3 { margin-top: 1.35rem; font-size: clamp(1.08rem,1.9vw,1.48rem); }
+.print h4 { margin: 1.35rem 0 0; line-height: 1.2; font-size: clamp(1.08rem,1.9vw,1.48rem); }
 .print-type { color: var(--muted); font: .8rem var(--mono); }
 .about {
   padding-block: clamp(4.5rem, 10vw, 8.5rem) 2.75rem;
@@ -218,9 +211,6 @@ h3 { line-height: 1.2; }
 @media (max-width: 760px) {
   .shell { width: calc(100% - 2.5rem); }
   .hero { min-height: auto; padding-top: 3rem; }
-  .projects { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2rem 1.6rem; }
-  .project-rose { margin-top: 1.6rem; }
-  .project-candle { margin-top: .3rem; margin-left: 22%; grid-column: 1 / -1; width: 49%; }
   .about { column-gap: 1.5rem; }
 }
 @media (max-width: 530px) {
@@ -231,10 +221,6 @@ h3 { line-height: 1.2; }
   .site-head nav a { font-size: .78rem; }
   .hero-copy { margin-top: .8rem; }
   .hero h1 { font-size: clamp(1.7rem,8vw,2.6rem); }
-  .projects { grid-template-columns: 1fr; gap: 2.35rem; padding: 2rem .55rem .7rem; }
-  .project { margin: 0; width: min(91%,21rem); }
-  .project-rose { justify-self: end; }
-  .project-candle { justify-self: center; }
   .about, .case-content { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
   .portrait { width: min(90%,19rem); justify-self: center; }
   .about > .section-jump { margin-top: 0; }
@@ -397,4 +383,77 @@ html.motion-paused::view-transition-old(root), html.motion-paused::view-transiti
   .bench.in-view .bench-picture,
   .project.in-view .print-paper,
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* All faces share the tallest grid row, including the two reserved sides. */
+.work { padding-top: clamp(2rem, 4vw, 3.6rem); }
+.board-header, .board-controls, .board-picker { display: flex; align-items: center; gap: .6rem; }
+.board-header { justify-content: space-between; margin-bottom: 1.45rem; }
+.board-header h2 { font-size: clamp(1.48rem, 5.3vw, 3.4rem); }
+.board-controls button, .board-picker button {
+  cursor: pointer; background: transparent; border: 0; min-height: 44px; font: 700 .83rem var(--mono);
+}
+.board-controls button {
+  width: 46px; height: 46px; border: 1px solid #23294385; border-radius: 50%;
+  background: var(--paper); font: 1.5rem/1 system-ui;
+}
+.board-picker { justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+.board-picker button { padding: .55rem .85rem; border-radius: 2rem; }
+.board-picker button span { opacity: .78; }
+.board-picker button:hover, .board-controls button:hover { background: #fffdf5; }
+.board-picker [aria-current="true"], .board-picker [aria-current="true"]:hover,
+.board-controls button:active { color: white; background: var(--blue); }
+.board-face { padding: 1.4rem 4% 1.8rem; background-color: #f6f4e9; }
+.board-face > h3 {
+  font: 700 clamp(1.15rem, 2vw, 1.55rem) var(--mono); letter-spacing: -.055em;
+  color: var(--blue); display: flex; align-items: center; gap: 1rem;
+}
+.board-face > h3::after { content: ""; flex: 1; border-bottom: 1px solid #23294340; }
+.board-empty { display: grid; place-items: center; flex: 1; font: .95rem var(--mono); color: var(--muted); }
+.board-face:empty { display: none; }
+.rotating .board-window {
+  overflow: hidden; border-radius: 12px; background: #44473f;
+  box-shadow: 0 1px 2px #23294333, 0 12px 24px -16px #28282655;
+  touch-action: pan-y pinch-zoom; user-select: none; cursor: grab;
+}
+.rotating .board-rotor { display: grid; transform-style: preserve-3d; }
+.rotating .board-face {
+  grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column;
+  backface-visibility: hidden; background-image: radial-gradient(#47453224 .8px, transparent 1px);
+  background-size: 16px 16px; box-shadow: inset 0 0 0 1px #23294325;
+}
+.board-face:nth-child(2) { background-color: #e4edf5; }
+.board-face:nth-child(3) { background-color: #f6e8df; }
+.board-face:nth-child(4) { background-color: #e0efea; }
+.board-face:nth-child(5) { background-color: #edeaf4; }
+.board-face:nth-child(6) { background-color: #f4efdd; }
+.board-window.dragging, .dragging .print { cursor: grabbing; }
+.board-window .projects {
+  display: flex; align-items: start; justify-content: center; flex-wrap: wrap; padding: 2.1rem 0 .4rem;
+  gap: 2rem 5%; margin-block: auto;
+}
+.board-window .project { width: 30%; margin: 0; min-width: 0; }
+.board-window .print { -webkit-user-drag: none; }
+.board-window img { pointer-events: none; }
+@media (max-width: 920px) {
+  .board-picker button { padding-inline: .55rem; font-size: .75rem; }
+  .board-picker { gap: .28rem; }
+}
+@media (max-width: 760px) {
+  .board-picker button { font-size: 0; padding: 0; width: 44px; }
+  .board-picker button span { font-size: .88rem; opacity: 1; }
+  .board-window .project { width: 46%; }
+  .board-window .projects { gap: 1.45rem 7%; padding-top: 1.5rem; }
+  .board-window .print h4 { font-size: 1rem; margin-top: .95rem; }
+  .board-window .print-type { font-size: .73rem; display: block; margin-top: .3rem; }
+  .board-face { padding: 1.1rem 5% 1.25rem; }
+  .board-controls { gap: .35rem; }
+  .board-controls button { width: 44px; height: 44px; }
+  .board-header { margin-bottom: 1rem; }
+  .board-picker { flex-wrap: nowrap; }
+  .board-window .print-paper { padding: .35rem; }
+}
+@media (max-width: 360px) {
+  .board-header h2 { font-size: 1.18rem; }
+  .board-picker { gap: 0; }
 }

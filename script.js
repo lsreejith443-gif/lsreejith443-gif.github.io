@@ -330,3 +330,157 @@ controls.addEventListener("submit", (event) => {
 
 lab.hidden = false;
 showModelStep(0);
+
+function initPinboard(board) {
+  const viewport = board.querySelector(".board-window");
+  const rotor = board.querySelector(".board-rotor");
+  const faces = Array.from(rotor.children);
+  const controls = board.querySelector(".board-controls");
+  const picker = board.querySelector(".board-picker");
+  const status = board.querySelector(".board-status");
+  const count = faces.length;
+  const step = 360 / count;
+  const wrap = n => (n % count + count) % count;
+  const still = () => reducedMotion.matches || motionPaused;
+  const names = faces.map(face => face.querySelector("h3")?.textContent || "Blank");
+  let target = 0;
+  try {
+    if (location.hash === "#work") target = wrap(Number(sessionStorage.getItem("pinboard")) || 0);
+  } catch { /* Storage is optional. */ }
+  let position = target, radius = 0, frame = 0, drag = null, blockClick = false;
+
+  const buttons = faces.map((face, i) => {
+    const label = (i + 1) + " of " + count + ", " + names[i];
+    face.setAttribute("role", "group");
+    face.setAttribute("aria-label", label);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", label);
+    const number = document.createElement("span");
+    number.textContent = String(i + 1).padStart(2, "0");
+    button.append(number);
+    if (names[i] !== "Blank") button.append(" " + names[i]);
+    button.addEventListener("click", () => {
+      const distance = wrap(i - target);
+      go(target + (distance > count / 2 ? distance - count : distance));
+    });
+    picker.append(button);
+    return button;
+  });
+
+  function select() {
+    const active = wrap(target);
+    faces.forEach((face, i) => {
+      if (i !== active && face.contains(document.activeElement)) buttons[active].focus({preventScroll:true});
+      face.inert = i !== active;
+      buttons[i].setAttribute("aria-current", String(i === active));
+    });
+    status.textContent = buttons[active].getAttribute("aria-label");
+    try { sessionStorage.setItem("pinboard", String(active)); } catch {}
+  }
+
+  function render(value) {
+    position = value;
+    // Keep the leading edge behind the screen plane throughout each turn.
+    const angle = Math.abs(value - Math.round(value)) * 2 * Math.PI / count;
+    const depth = radius * Math.cos(angle) + halfWidth * Math.sin(angle);
+    rotor.style.transform = "translateZ(" + -depth + "px) rotateY(" + -value * step + "deg)";
+  }
+  let halfWidth;
+  function layout() {
+    halfWidth = viewport.getBoundingClientRect().width / 2;
+    radius = halfWidth / Math.tan(Math.PI / count);
+    viewport.style.perspective = halfWidth * 4.5 + "px";
+    faces.forEach((face, i) => {
+      face.style.transform = "rotateY(" + i * step + "deg) translateZ(" + radius + "px)";
+    });
+    render(position);
+  }
+  function go(next) {
+    if (drag) return;
+    cancelAnimationFrame(frame);
+    target = next;
+    select();
+    const start = position, distance = target - start, began = performance.now();
+    const duration = Math.min(860, 230 + Math.abs(distance) * 360);
+    function tick(now) {
+      const t = Math.max(0, Math.min(1, (now - began) / duration));
+      if (still() || t >= 1) return render(target);
+      const eased = 1 - Math.pow(1 - t, 3) * (1 + 2 * t);
+      render(start + distance * eased);
+      frame = requestAnimationFrame(tick);
+    }
+    if (still() || !distance) render(target);
+    else frame = requestAnimationFrame(tick);
+  }
+
+  controls.firstElementChild.onclick = () => go(target - 1);
+  controls.lastElementChild.onclick = () => go(target + 1);
+  board.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    go(target + (event.key === "ArrowRight" ? 1 : -1));
+    if (picker.contains(document.activeElement)) buttons[wrap(target)].focus({preventScroll:true});
+  });
+  viewport.addEventListener("dragstart", e => e.preventDefault());
+  viewport.addEventListener("pointerdown", e => {
+    if (!e.isPrimary || e.button !== 0 || drag) return;
+    blockClick = false;
+    drag = { id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp, last:e.clientX, velocity:0 };
+  });
+  viewport.addEventListener("pointermove", e => {
+    if (drag?.id !== e.pointerId) return;
+    const dx = drag.x - e.clientX;
+    if (!drag.active) {
+      if (Math.hypot(dx, e.clientY - drag.y) < 8) return;
+      if (Math.abs(dx) <= Math.abs(e.clientY - drag.y)) { drag = null; return; }
+      cancelAnimationFrame(frame);
+      drag.active = blockClick = true;
+      drag.start = position;
+      viewport.setPointerCapture(e.pointerId);
+      viewport.classList.add("dragging");
+    }
+    const elapsed = e.timeStamp - drag.time;
+    if (elapsed > 0) drag.velocity = (drag.last - e.clientX) / elapsed;
+    drag.last = e.clientX;
+    drag.time = e.timeStamp;
+    drag.delta = Math.max(-1, Math.min(1, dx / (halfWidth * 2)));
+    if (!still()) render(drag.start + drag.delta);
+  });
+  function release(e) {
+    if (drag?.id !== e.pointerId) return;
+    const d = drag;
+    drag = null;
+    if (!d.active) return;
+    viewport.classList.remove("dragging");
+    const flick = e.timeStamp - d.time < 95 && Math.abs(d.velocity) > .42 && Math.abs(d.x - d.last) > 24;
+    const advance = e.type === "pointerup" && (Math.abs(d.delta) > .19 || flick);
+    go(Math.round(d.start) + (advance ? Math.sign(d.delta) : 0));
+  }
+  for (const name of ["pointerup","pointercancel"]) window.addEventListener(name, release);
+  viewport.addEventListener("lostpointercapture", e => {
+    // Touch transfers implicit capture from a card to the viewport.
+    if (e.target === viewport) release(e);
+  });
+  viewport.addEventListener("click", e => {
+    if (blockClick && e.detail) e.preventDefault();
+  }, true);
+
+  let wheel = 0, last = 0, moved = false;
+  viewport.addEventListener("wheel", e => {
+    if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    if (e.timeStamp - last > 170) { wheel = 0; moved = false; }
+    last = e.timeStamp;
+    wheel += e.deltaX * (e.deltaMode ? 16 : 1);
+    if (!moved && Math.abs(wheel) > 38) { moved = true; go(target + Math.sign(wheel)); }
+  }, {passive:false});
+
+  board.classList.add("rotating");
+  controls.hidden = picker.hidden = false;
+  layout();
+  select();
+  new ResizeObserver(layout).observe(viewport);
+}
+initPinboard(document.querySelector("#work"));
