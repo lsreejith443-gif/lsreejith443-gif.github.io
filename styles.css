@@ -387,22 +387,17 @@ html.motion-paused::view-transition-old(root), html.motion-paused::view-transiti
 
 /* All faces share the tallest grid row, including the two reserved sides. */
 .work { padding-top: clamp(2rem, 4vw, 3.6rem); }
-.board-header, .board-controls, .board-picker { display: flex; align-items: center; gap: .6rem; }
-.board-header { justify-content: space-between; margin-bottom: 1.45rem; }
+.board-picker { display: flex; align-items: center; gap: .6rem; }
+.board-header { margin-bottom: 1.45rem; }
 .board-header h2 { font-size: clamp(1.48rem, 5.3vw, 3.4rem); }
-.board-controls button, .board-picker button {
+.board-picker button {
   cursor: pointer; background: transparent; border: 0; min-height: 44px; font: 700 .83rem var(--mono);
-}
-.board-controls button {
-  width: 46px; height: 46px; border: 1px solid #23294385; border-radius: 50%;
-  background: var(--paper); font: 1.5rem/1 system-ui;
 }
 .board-picker { justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
 .board-picker button { padding: .55rem .85rem; border-radius: 2rem; }
 .board-picker button span { opacity: .78; }
-.board-picker button:hover, .board-controls button:hover { background: #fffdf5; }
-.board-picker [aria-current="true"], .board-picker [aria-current="true"]:hover,
-.board-controls button:active { color: white; background: var(--blue); }
+.board-picker button:hover { background: #fffdf5; }
+.board-picker [aria-current="true"], .board-picker [aria-current="true"]:hover { color: white; background: var(--blue); }
 .board-face { padding: 1.4rem 4% 1.8rem; background-color: #f6f4e9; }
 .board-face > h3 {
   font: 700 clamp(1.15rem, 2vw, 1.55rem) var(--mono); letter-spacing: -.055em;
@@ -447,8 +442,6 @@ html.motion-paused::view-transition-old(root), html.motion-paused::view-transiti
   .board-window .print h4 { font-size: 1rem; margin-top: .95rem; }
   .board-window .print-type { font-size: .73rem; display: block; margin-top: .3rem; }
   .board-face { padding: 1.1rem 5% 1.25rem; }
-  .board-controls { gap: .35rem; }
-  .board-controls button { width: 44px; height: 44px; }
   .board-header { margin-bottom: 1rem; }
   .board-picker { flex-wrap: nowrap; }
   .board-window .print-paper { padding: .35rem; }

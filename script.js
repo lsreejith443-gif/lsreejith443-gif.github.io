@@ -335,7 +335,6 @@ function initPinboard(board) {
   const viewport = board.querySelector(".board-window");
   const rotor = board.querySelector(".board-rotor");
   const faces = Array.from(rotor.children);
-  const controls = board.querySelector(".board-controls");
   const picker = board.querySelector(".board-picker");
   const status = board.querySelector(".board-status");
   const count = faces.length;
@@ -414,8 +413,6 @@ function initPinboard(board) {
     else frame = requestAnimationFrame(tick);
   }
 
-  controls.firstElementChild.onclick = () => go(target - 1);
-  controls.lastElementChild.onclick = () => go(target + 1);
   board.addEventListener("keydown", event => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -478,7 +475,7 @@ function initPinboard(board) {
   }, {passive:false});
 
   board.classList.add("rotating");
-  controls.hidden = picker.hidden = false;
+  picker.hidden = false;
   layout();
   select();
   new ResizeObserver(layout).observe(viewport);
