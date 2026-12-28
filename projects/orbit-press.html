@@ -5,6 +5,9 @@
 <meta name="theme-color" content="#efece2">
 <title>Orbit Press · Sreejith L</title>
 <style>
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:280ms;animation-timing-function:ease-in-out}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 *{box-sizing:border-box}
 :root{--ink:#192935;--red:#bd3924;--rule:#19293555;--mono:'Courier New',monospace}
 body{margin:0;background:#edeae0;color:var(--ink);font:16px/1.45 Arial,sans-serif}
@@ -65,6 +68,7 @@ label{padding:9px 0 3px}.mast{font-size:15px}header a{font-size:10px}footer{font
 </main>
 <footer><span>Orbit Press &nbsp; / &nbsp; Sreejith L</span><span>PNG &nbsp; · &nbsp; 2000 × 2000 px</span></footer>
 <script>
+document.querySelector("header a").addEventListener("click",()=>{try{sessionStorage.setItem("pinboard","2")}catch{}});
 const $=s=>document.querySelector(s), canvas=$('canvas'), ctx=canvas.getContext('2d');
 const petals=$('#petals'), twist=$('#twist'), layers=$('#layers');
 const inks=[['#103f94','#e14724','Cobalt + poppy'],['#084d46','#d89610','Pine + saffron'],['#5a247b','#ed5274','Plum + rose'],['#112535','#60768a','Carbon + slate']];
