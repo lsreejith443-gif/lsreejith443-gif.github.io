@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#efece2">
+<title>Orbit Press · Sreejith L</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192935;--red:#bd3924;--rule:#19293555;--mono:'Courier New',monospace}
+body{margin:0;background:#edeae0;color:var(--ink);font:16px/1.45 Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background-image:radial-gradient(#99865c55 .6px,transparent .8px);background-size:4px 4px}
+header,main,footer{position:relative;width:min(1180px,91%);margin:auto}
+header,footer,.line,.actions,.inks,.mast{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:74px;border-bottom:1.5px solid}
+a,button{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.mast{font:bold 17px Georgia;letter-spacing:-.5px}.mark{width:36px;height:24px;position:relative}
+.mark i{position:absolute;inset:3px 0;border:2px solid var(--red);border-radius:100%;transform:rotate(var(--a))}
+.small,header a,footer{font:bold 12px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+main{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr);align-items:center;gap:clamp(40px,7vw,105px);padding:40px 0 35px}
+h1{font: bold clamp(4.5rem,7.5vw,7.4rem)/.79 Georgia,serif;letter-spacing:-.09em;margin:20px 0 22px}
+em{color:var(--red);font-weight:normal;letter-spacing:-.075em}
+p{margin:0 0 25px;max-width:33ch}
+.controls{border-top:1px solid var(--rule)}
+label{display:block;padding:15px 0 7px;border-bottom:1px solid var(--rule);font-weight:600}
+output{font:bold 15px var(--mono);color:var(--red)}
+input{margin:10px 0 4px;width:100%;height:20px;appearance:none;cursor:ew-resize;background:linear-gradient(var(--ink),var(--ink)) center/100% 2px no-repeat}
+input::-webkit-slider-thumb{appearance:none;background:var(--ink);height:19px;width:19px;border-radius:50%;border:3px solid #edeae0;outline:1px solid}
+input::-moz-range-thumb{border:0;border-radius:50%;background:var(--ink);width:16px;height:16px}
+button{cursor:pointer;font:bold 15px Arial;border:1.5px solid;background:none;padding:14px;border-radius:3px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #296da4;outline-offset:4px}
+.inks{padding:20px 0 24px}
+.inks strong{margin-right:auto}
+.inks button{width:30px;height:30px;border-radius:50%;border:none;padding:0}
+.inks [aria-pressed=true]{outline:2px solid;outline-offset:3px}
+.actions button{flex:1;white-space:nowrap}
+#save{background:var(--ink);color:#fffdf2;border-color:var(--ink)}
+.actions button:hover,#save:hover{color:white;background:var(--red);border-color:var(--red)}
+figure{margin:0;min-width:0;width:min(100%,max(560px,74vh));justify-self:center}
+canvas{display:block;width:100%;background:#fffdf2;box-shadow:0 1px 3px #372c2029,4px 13px 22px -8px #31271547;touch-action:pan-y;cursor:ew-resize}
+figcaption{margin-top:16px;color:#394754;font-size:14px}
+#replay{font:inherit;font-weight:bold;padding:7px 0;border:0;border-bottom:1px solid;border-radius:0}
+footer{border-top:1px solid;padding:16px 0 25px;font-size:11px}
+@media(max-width:800px){
+header{height:56px}main{grid-template-columns:1fr;gap:20px;padding:24px 0}section{display:contents}
+.intro{grid-row:1}.intro .small{display:none}h1{font-size:clamp(42px,11vw,66px);margin:0 0 12px}h1 br{display:none}p{max-width:none;margin:0;font-size:14px}
+figure{grid-row:2;width:min(100%,490px)}figcaption{margin-top:7px;font-size:13px}.controls{grid-row:3}
+label{padding:9px 0 3px}.mast{font-size:15px}header a{font-size:10px}footer{font-size:9px}
+}
+</style>
+<header><div class="mast"><span class="mark" aria-hidden="true"><i style="--a:-55deg"></i><i style="--a:0deg"></i><i style="--a:55deg"></i></span>Sreejith L</div><a href="../#work">← Pinboard</a></header>
+<main>
+<section>
+<div class="intro"><div class="small">Drawing machine &nbsp; / &nbsp; 01</div>
+<h1>Orbit <br><em>Press.</em></h1><p>Two pens, one spinning wheel. Turn the dials and make a print of your own.</p></div>
+<div class="controls">
+<label><span class="line">Petals <output id="pOut"></output></span><input type="range" min="3" max="32" value="17" id="petals" aria-label="Petals"></label>
+<label><span class="line">Twist <output id="tOut"></output></span><input type="range" min="0" max="100" value="42" id="twist" aria-label="Twist"></label>
+<label><span class="line">Ink layers <output id="lOut"></output></span><input type="range" min="2" max="32" value="18" id="layers" aria-label="Ink layers"></label>
+<div class="inks" role="group" aria-label="Ink pair"><strong>Inks</strong></div>
+<div class="actions"><button id="shuffle">↝ Shuffle</button><button id="save">Save print ↓</button></div>
+</div>
+</section>
+<figure><canvas width="2000" height="2000" aria-label="Live two-ink drawing. Adjust Twist with the slider or drag across the print."></canvas>
+<figcaption class="line"><span>Drag across the print to twist it.</span><button id="replay">↻ Redraw</button></figcaption></figure>
+</main>
+<footer><span>Orbit Press &nbsp; / &nbsp; Sreejith L</span><span>PNG &nbsp; · &nbsp; 2000 × 2000 px</span></footer>
+<script>
+const $=s=>document.querySelector(s), canvas=$('canvas'), ctx=canvas.getContext('2d');
+const petals=$('#petals'), twist=$('#twist'), layers=$('#layers');
+const inks=[['#103f94','#e14724','Cobalt + poppy'],['#084d46','#d89610','Pine + saffron'],['#5a247b','#ed5274','Plum + rose'],['#112535','#60768a','Carbon + slate']];
+let palette=0, frame=0, motion=matchMedia('(prefers-reduced-motion:reduce)');
+inks.forEach(([a,b,name],i)=>{
+ const btn=document.createElement('button');btn.title=name;btn.setAttribute('aria-label',name);
+ btn.style.background='linear-gradient(125deg,'+a+' 50%,'+b+' 50%)';
+ btn.onclick=()=>{palette=i;update()};$('.inks').append(btn);
+});
+const paper=document.createElement('canvas');paper.width=paper.height=2000;
+const bg=paper.getContext('2d');bg.fillStyle='#fffdf4';bg.fillRect(0,0,2000,2000);
+const grain=bg.getImageData(0,0,2000,2000);
+for(let i=0;i<grain.data.length;i+=4){
+ const v=Math.random()*10;for(let j=0;j<3;j++)grain.data[i+j]-=v;
+}
+bg.putImageData(grain,0,0);
+bg.strokeStyle='#273039';bg.lineWidth=2;
+for(const x of [90,1910])for(const y of [90,1910]){
+ bg.beginPath();bg.moveTo(x-19,y);bg.lineTo(x+19,y);bg.moveTo(x,y-19);bg.lineTo(x,y+19);bg.stroke();
+}
+const tau=Math.PI*2;
+function draw(progress=1){
+ const n=+petals.value, l=+layers.value, t=+twist.value/100;
+ ctx.drawImage(paper,0,0);
+ ctx.save();ctx.translate(1000,977);ctx.globalCompositeOperation='multiply';
+ ctx.lineWidth=2.6;ctx.globalAlpha=.86;ctx.lineJoin='round';
+ for(let j=0;j<l;j++) {
+  const f=j/(l-1),u=progress*l-j;
+  if(u<=0)break;
+  const spin=(t-.5)*3.2*f+f*.67;
+  const a=505+115*f, b=355-155*f;
+  const steps=n*150;
+  ctx.strokeStyle=inks[palette][j%2];ctx.beginPath();
+  for(let k=0;k<=Math.ceil(steps*Math.min(1,u));k++){
+   const v=tau*k/steps, w=(1-n)*v+spin*n;
+   const x=a*Math.cos(v)+b*Math.cos(w),y=a*Math.sin(v)+b*Math.sin(w);
+   ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+ }
+ ctx.restore();
+ ctx.fillStyle='#1d2b36';ctx.font='bold 38px Georgia';ctx.fillText('Orbit Press',150,1921);
+ ctx.font='bold 27px monospace';ctx.textAlign='right';
+ ctx.fillText([n,twist.value,l].map(v=>String(v).padStart(2,'0')).join(' / ')+'     '+inks[palette][2].toUpperCase(),1850,1920);
+ ctx.textAlign='left';
+}
+function update(animate=false){
+ cancelAnimationFrame(frame);
+ $('#pOut').value=petals.value;$('#tOut').value=twist.value+'%';$('#lOut').value=layers.value;
+ document.querySelectorAll('.inks button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===palette)));
+ const start=performance.now();
+ function tick(now){
+   const fraction=Math.min(1,Math.max(0,(now-start)/2600));
+   draw(fraction);if(fraction<1)frame=requestAnimationFrame(tick);
+ }
+ if(animate&&!motion.matches)frame=requestAnimationFrame(tick);
+ else frame=requestAnimationFrame(()=>draw());
+}
+for(const el of [petals,twist,layers])el.oninput=()=>update();
+$('#shuffle').onclick=()=>{
+ petals.value=5+Math.floor(Math.random()*26);twist.value=Math.floor(Math.random()*101);
+ layers.value=9+Math.floor(Math.random()*20);palette=(palette+1+Math.floor(Math.random()*3))%4;update();
+};
+$('#replay').onclick=()=>update(true);
+$('#save').onclick=()=>{
+ cancelAnimationFrame(frame);draw();
+ const link=document.createElement('a');link.download='orbit-'+[petals.value,twist.value,layers.value,palette].join('-')+'.png';
+ link.href=canvas.toDataURL();link.click();
+};
+let startX,initial;
+canvas.onpointerdown=e=>{if(!e.isPrimary)return;canvas.setPointerCapture(e.pointerId);startX=e.clientX;initial=+twist.value};
+canvas.onpointermove=e=>{
+ if(!canvas.hasPointerCapture(e.pointerId))return;
+ twist.value=initial+150*(e.clientX-startX)/canvas.clientWidth;update();
+};
+update();
+</script>
+</html>
