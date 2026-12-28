@@ -515,3 +515,19 @@ html.motion-paused::view-transition-old(root), html.motion-paused::view-transiti
   .board-window .page-mask .projects { transition: none; }
 }
 .motion-paused .board-window .page-mask .projects { transition: none; }
+.rotation-toggle {
+  display: block;
+  margin: .4rem auto 0;
+  padding: .6rem 1rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--blue);
+  font: 700 .82rem var(--mono);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.rotation-toggle:hover { color: var(--rust); }
+@media (prefers-reduced-motion: reduce) {
+  .rotation-toggle { display: none; }
+}
