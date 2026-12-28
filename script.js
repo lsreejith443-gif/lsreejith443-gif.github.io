@@ -331,12 +331,90 @@ controls.addEventListener("submit", (event) => {
 lab.hidden = false;
 showModelStep(0);
 
+// Keep the original articles and links. Only their page grouping changes on resize.
+function paginateFace(face, index) {
+  const list = face.querySelector(".projects");
+  if (!list) return;
+  const cards = Array.from(list.children);
+  const narrow = matchMedia("(max-width: 760px)");
+  if (cards.length <= 4) return;
+
+  const key = "pinboard-page-" + index;
+  const pager = document.createElement("div");
+  pager.className = "project-pager";
+  pager.setAttribute("role", "group");
+  pager.setAttribute("aria-label", face.querySelector("h3").textContent + " pages");
+  pager.innerHTML = '<button type="button">Previous</button>' +
+    '<span role="status" aria-atomic="true"></span><button type="button">Next</button>';
+  const [prev, label, next] = pager.children;
+  const mask = document.createElement("div");
+  mask.className = "page-mask";
+  list.replaceWith(mask, pager);
+  let pages = [], pageSize, anchor = 0;
+  try {
+    if (location.hash === "#work") anchor = Number(sessionStorage.getItem(key)) || 0;
+  } catch { /* Private browsing can restrict storage. */ }
+
+  function show(number) {
+    pages.forEach((page, i) => {
+      page.inert = i !== number;
+      page.style.transform = "translate3d(" + Math.sign(i - number) * 100 + "%,0,0)";
+    });
+    prev.disabled = number === 0;
+    next.disabled = number === pages.length - 1;
+    label.textContent = "Page " + (number + 1) + " of " + pages.length;
+  }
+
+  function turn(delta) {
+    const number = Math.floor(anchor / pageSize) + delta;
+    if (number < 0 || number >= pages.length) return;
+    const focused = pager.contains(document.activeElement);
+    anchor = number * pageSize;
+    try { sessionStorage.setItem(key, String(anchor)); } catch {}
+    show(number);
+    if (focused && (prev.disabled || next.disabled)) {
+      (next.disabled ? prev : next).focus({ preventScroll: true });
+    }
+  }
+
+  prev.onclick = () => turn(-1);
+  next.onclick = () => turn(1);
+  pager.addEventListener("keydown", e => {
+    if (e.altKey || e.metaKey || e.ctrlKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    turn(e.key === "ArrowLeft" ? -1 : 1);
+  });
+
+  function group() {
+    const focus = document.activeElement;
+    const focusedCard = cards.findIndex(card => card.contains(focus));
+    if (focusedCard >= 0) anchor = focusedCard;
+    pageSize = narrow.matches ? 4 : 6;
+    anchor = Math.min(cards.length - 1, Math.max(0, Math.floor(anchor)));
+    pages = [];
+    for (let start = 0; start < cards.length; start += pageSize) {
+      const page = document.createElement("div");
+      page.className = "projects";
+      page.append(...cards.slice(start, start + pageSize));
+      pages.push(page);
+    }
+    pager.hidden = pages.length < 2;
+    show(Math.floor(anchor / pageSize));
+    mask.replaceChildren(...pages);
+    if (focusedCard >= 0) focus.focus({ preventScroll: true });
+  }
+  group();
+  narrow.addEventListener("change", group);
+}
+
 function initPinboard(board) {
   const viewport = board.querySelector(".board-window");
   const rotor = board.querySelector(".board-rotor");
   const faces = Array.from(rotor.children);
   const picker = board.querySelector(".board-picker");
   const status = board.querySelector(".board-status");
+  faces.forEach(paginateFace);
   const count = faces.length;
   const step = 360 / count;
   const wrap = n => (n % count + count) % count;

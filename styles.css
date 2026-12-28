@@ -461,3 +461,57 @@ html.motion-paused::view-transition-old(root), html.motion-paused::view-transiti
   .board-header h2 { font-size: 1.18rem; }
   .board-picker { gap: 0; }
 }
+
+/* Stack pages in one grid cell. Only the tallest single page sets the height. */
+.page-mask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: auto -3%;
+  overflow: clip;
+}
+.board-window .page-mask .projects {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding-inline: 3%;
+  padding-bottom: 1.5rem;
+  align-content: center;
+  transition: transform 520ms cubic-bezier(.22,.7,.2,1), visibility 0s;
+}
+.page-mask .projects[inert] {
+  visibility: hidden;
+  transition-delay: 0s, 520ms;
+}
+.board-window .milestone { width: 30%; overflow-wrap: anywhere; }
+.project-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.5rem, 2vw, 1.5rem);
+  border-top: 1px solid #23294330;
+  padding-top: .8rem;
+  font: 700 .82rem var(--mono);
+  color: var(--blue);
+  cursor: auto;
+}
+.project-pager button {
+  min-height: 44px;
+  min-width: 7rem;
+  border: 1px solid #263f8870;
+  border-radius: 2rem;
+  padding: .4rem .8rem;
+  background: var(--paper);
+  cursor: pointer;
+  font: inherit;
+}
+.project-pager button:enabled:hover { color: white; background: var(--blue); }
+.project-pager button:disabled { opacity: .48; cursor: default; }
+@media (max-width: 760px) {
+  .board-window .milestone { width: 46%; padding: .8rem; }
+  .project-pager { font-size: .75rem; }
+  .project-pager button { min-width: 0; padding-inline: .55rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-window .page-mask .projects { transition: none; }
+}
+.motion-paused .board-window .page-mask .projects { transition: none; }
