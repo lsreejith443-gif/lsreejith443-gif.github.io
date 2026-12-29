@@ -543,4 +543,16 @@ h3 { line-height: 1.2; }
 
 .credential .project-capture { object-fit: contain; background: white; }
 .credential .module-badge { padding: 10%; background: #f2f7fc; }
-.credential-post { display: inline-block; margin-top: .4rem; padding-block: .5rem; color: var(--blue); font-weight: 700; font-size: .88rem; }
+.credential-post { display: block; margin-top: .4rem; padding-block: .5rem; color: var(--blue); font-weight: 700; font-size: .88rem; text-decoration: underline; text-underline-offset: .2em; }
+.credential-detail .case-content { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.credential-detail h1 { font-size: clamp(1.85rem, 3.6vw, 3rem); overflow-wrap: anywhere; }
+.credential-detail h2 { margin: 1.45rem 0 .55rem; font-size: 1.12rem; letter-spacing: -.04em; }
+.credential-detail .credential-meta { color: var(--muted); margin: .35rem 0 1.5rem; }
+.credential-image { display: block; }
+.credential-detail .module-badge { aspect-ratio: 1.4; padding: 12%; background: #f2f7fc; }
+.credential-detail .case-links { gap: .2rem 1.2rem; }
+.credential-detail .plain-link { text-decoration: underline; }
+@media (max-width: 760px) {
+  .credential-detail .case-content { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
+  .credential-image { width: min(100%, 27rem); justify-self: center; }
+}
