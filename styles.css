@@ -480,3 +480,35 @@ h3 { line-height: 1.2; }
   border-radius: .35rem;
 }
 .resume-link:hover { background: var(--rust); }
+
+.rotation-toggle {
+  display: block;
+  margin: .4rem auto 0;
+  padding: .6rem 1rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--blue);
+  font: 700 .82rem var(--mono);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.rotation-toggle:hover { color: var(--rust); }
+@media (prefers-reduced-motion: reduce) {
+  .rotation-toggle { display: none; }
+}
+
+@keyframes print-sway {
+  0%, 100% { rotate: -1.8deg; }
+  53% { rotate: 1.9deg; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .board-visible .board-face:not([inert]) .projects:not([inert]) .print-paper {
+    animation: print-sway var(--swing, 5s) var(--phase, -1s) ease-in-out infinite;
+    animation-play-state: var(--sway-state, running);
+  }
+  .board-paused, .print:focus-visible { --sway-state: paused; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .print:hover { --sway-state: paused; }
+}

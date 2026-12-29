@@ -21,6 +21,6 @@ A static portfolio with a project pinboard, four Python learning examples, and a
 
 ## Run locally
 
-Serve the repository root with any static web server, or open `index.html` directly. GitHub Pages publishes the root of `main`. The pinboard changes categories manually. Swipe, drag, or use the category buttons. The footer links to the resume.
+Serve the repository root with any static web server, or open `index.html` directly. GitHub Pages publishes the root of `main`. The visible pinboard turns every five seconds. Swipe, drag, or use the category buttons to navigate manually. Pause rotation also stops the cards from swaying. Reduced motion disables both effects. The footer links to the resume.
 
 The `skills/` folder contains standalone Python, NumPy, pandas, and PyTorch examples. Each example page lists its dependencies and a local run command.

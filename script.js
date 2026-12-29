@@ -235,13 +235,14 @@ function initPinboard(board) {
     return button;
   });
 
-  function select() {
+  function select(automatic = false) {
     const active = wrap(target);
     faces.forEach((face, i) => {
       if (i !== active && face.contains(document.activeElement)) buttons[active].focus({preventScroll:true});
       face.inert = i !== active;
       buttons[i].setAttribute("aria-current", String(i === active));
     });
+    status.setAttribute("aria-live", automatic ? "off" : "polite");
     status.textContent = buttons[active].getAttribute("aria-label");
     try { sessionStorage.setItem("pinboard", String(active)); } catch {}
   }
@@ -263,11 +264,12 @@ function initPinboard(board) {
     });
     render(position);
   }
-  function go(next) {
+  function go(next, automatic = false) {
     if (drag) return;
     cancelAnimationFrame(frame);
     target = next;
-    select();
+    select(automatic);
+    scheduleRotation();
     const start = position, distance = target - start, began = performance.now();
     const duration = Math.min(860, 230 + Math.abs(distance) * 360);
     function tick(now) {
@@ -341,6 +343,65 @@ function initPinboard(board) {
     wheel += e.deltaX * (e.deltaMode ? 16 : 1);
     if (!moved && Math.abs(wheel) > 38) { moved = true; go(target + Math.sign(wheel)); }
   }, {passive:false});
+
+  // One timer per pinboard. Manual navigation starts a fresh five-second interval.
+  const rotation = document.createElement("button");
+  rotation.type = "button";
+  rotation.className = "rotation-toggle";
+  picker.after(rotation);
+  let timer, visible = false, paused = false, keyboardFocus = false;
+  const interval = 5000;
+
+  function scheduleRotation() {
+    clearTimeout(timer);
+    if (!visible || document.hidden || still() || paused || keyboardFocus || drag) return;
+    timer = setTimeout(() => {
+      if (document.hidden || drag || still()) return;
+      go(target + 1, true);
+    }, interval);
+  }
+
+  function syncRotation() {
+    board.classList.toggle("board-paused", paused);
+    rotation.hidden = still();
+    rotation.textContent = paused ? "Resume rotation" : "Pause rotation";
+    scheduleRotation();
+  }
+  rotation.addEventListener("click", () => {
+    paused = !paused;
+    syncRotation();
+  });
+  board.addEventListener("focusin", e => {
+    keyboardFocus = e.target !== rotation && e.target.matches(":focus-visible");
+    scheduleRotation();
+  });
+  board.addEventListener("focusout", () => {
+    keyboardFocus = false;
+    scheduleRotation();
+  });
+  let pressedPointer = null;
+  board.addEventListener("pointerdown", event => {
+    if (!event.isPrimary) return;
+    pressedPointer = event.pointerId;
+    keyboardFocus = false;
+    clearTimeout(timer);
+  });
+  board.addEventListener("click", scheduleRotation);
+  for (const type of ["pointerup", "pointercancel"]) {
+    window.addEventListener(type, event => {
+      if (pressedPointer !== event.pointerId) return;
+      pressedPointer = null;
+      scheduleRotation();
+    });
+  }
+  document.addEventListener("visibilitychange", scheduleRotation);
+  reducedMotion.addEventListener("change", syncRotation);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= .25;
+    board.classList.toggle("board-visible", visible);
+    scheduleRotation();
+  }, { threshold: .25 }).observe(viewport);
+  syncRotation();
 
   board.classList.add("rotating");
   picker.hidden = false;
