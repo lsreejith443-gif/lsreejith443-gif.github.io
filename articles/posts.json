@@ -1,0 +1,26 @@
+[
+  {
+    "id": "gradient",
+    "topic": "Machine learning",
+    "title": "Finding the slope, one step at a time",
+    "body": "Imagine a program that doubles a number. Give it 3 and it should return 6. Instead of telling it to multiply by two, give it a dial called weight. The output is the input multiplied by whatever number the dial points to.\n\nStart at 1. The output is 3. How far off is that? Square the difference between 3 and 6 and you get 9. This score is called the loss. Lower is better.\n\n## Which way should the dial turn?\n\nTurn the dial to 1.1. The output rises to 3.3 and the loss falls to 7.29. Turn it back to 0.9 and the loss climbs to 10.89. Those two tiny experiments tell you which way is downhill.\n\nGradient descent uses the slope of the loss curve to choose a direction. The learning rate controls how far the dial turns on each step.\n\nTry a big jump from 1 to 3. The output is now 9. The loss is back at 9, exactly where it started. The program chose the right direction and still made no progress.\n\nThat’s a useful thing to remember when a training graph bounces up and down. Sometimes the first question to ask is how far the dial moves.",
+    "image": "0.webp",
+    "date": "2026-12-29"
+  },
+  {
+    "id": "fitting",
+    "topic": "Computer vision",
+    "title": "What makes a virtual shirt stay in place?",
+    "body": "Hold a shirt in front of a mirror. Turn a little to the left. One shoulder appears narrower, the collar shifts sideways and the sleeve nearest the mirror grows wider.\n\nA camera sees all of that as a flat rectangle of pixels. A virtual fitting room has to decide where the shirt belongs in each new rectangle.\n\n## Two points and a piece of cloth\n\nStart with the shoulders. Their midpoint gives the shirt a centre. The distance between them gives a rough width. The angle of the line joining them tells the collar how much to tilt.\n\nNow stand still. A tracker might move its estimate by just a few pixels from frame to frame. On a single photograph that error barely matters. In a live preview it makes the collar tremble.\n\nOne way to soften the movement is to blend the last position with the new estimate. That introduces a trade-off. Too much smoothing and the shirt trails behind when the person turns.\n\nTry crossing an arm over the chest. Even with perfect tracking, the sleeve can disappear behind the virtual shirt. Deciding which pixels belong in front is a separate problem. A small gesture can reveal more about the fitting room than a perfectly posed photo.",
+    "image": "1.webp",
+    "date": "2026-12-29"
+  },
+  {
+    "id": "planner",
+    "topic": "Web development",
+    "title": "Where does a browser-based AI run?",
+    "body": "A study planner can put two buttons side by side. One saves an exam date. The other turns a chapter into a study guide. They look equally simple. Click them on a fresh device and the difference becomes obvious.\n\nSaving a date takes a tiny amount of storage. Generating a guide locally means getting a language model onto the device first. That first download can take longer than the rest of the study session.\n\n## The second visit\n\nIn StudyPlan AI, the browser can use WebGPU to run calculations on the graphics processor. A WebAssembly path lets the processor handle the work when the graphics route is unavailable. With the model files cached, a second visit can skip much of the initial transfer.\n\nThere’s a design decision hiding in that loading screen. A student with five minutes before class should still be able to open the timetable while the model loads.\n\nKeeping the calendar useful on its own also makes a good test. Open the planner, skip the model download and try to organise tomorrow. If that works, the most time-sensitive part of the app is already doing its job.",
+    "image": "2.webp",
+    "date": "2026-12-29"
+  }
+]
