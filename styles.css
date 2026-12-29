@@ -401,8 +401,8 @@ h3 { line-height: 1.2; }
   background-size: 16px 16px; box-shadow: inset 0 0 0 1px #23294325;
 }
 .board-face:nth-child(2) { background-color: #e4edf5; }
-.board-face:nth-child(3) { background-color: #f6e8df; }
-.board-face:nth-child(4) { background-color: #e0efea; }
+.board-face:nth-child(3) { background-color: #e0efea; }
+.board-face:nth-child(4) { background-color: #f6e8df; }
 .board-face:nth-child(5) { background-color: #edeaf4; }
 .board-face:nth-child(6) { background-color: #f4efdd; }
 .board-window.dragging, .dragging .print { cursor: grabbing; }
@@ -540,3 +540,7 @@ h3 { line-height: 1.2; }
 @media (hover: hover) and (pointer: fine) {
   .print:hover { --sway-state: paused; }
 }
+
+.credential .project-capture { object-fit: contain; background: white; }
+.credential .module-badge { padding: 10%; background: #f2f7fc; }
+.credential-post { display: inline-block; margin-top: .4rem; padding-block: .5rem; color: var(--blue); font-weight: 700; font-size: .88rem; }
