@@ -230,7 +230,7 @@ h3 { line-height: 1.2; }
   .print { transition: none; }
 }
 .hero-copy p { margin-top: .65rem; color: var(--muted); text-wrap: balance; }
-.hero { isolation: isolate; }
+.hero { isolation: isolate; transition: background-color 380ms ease, color 380ms ease; }
 .bench-art { position: relative; }
 .bench-mono {
   position: absolute;
@@ -239,12 +239,30 @@ h3 { line-height: 1.2; }
   height: auto;
   filter: grayscale(1) contrast(1.04);
   clip-path: circle(0% at var(--reveal-x, 50%) var(--reveal-y, 50%));
+  transition: clip-path 660ms cubic-bezier(.22, .75, .26, 1);
+}
+@keyframes workbench-arrival {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  46% { transform: translateY(-5px) rotate(-.65deg); }
+}
+.bench-wave {
+  position: absolute;
+  pointer-events: none;
+  width: 129%;
+  max-width: none;
+  height: 45%;
+  left: -14.5%;
+  top: 32%;
+  filter: none;
 }
 .hero { overflow: clip; }
 .hero.darkroom { background: #202226; color: #f4f4f2; }
 .hero.darkroom .hero-copy p, .hero.darkroom .section-jump { color: #e1e1dc; }
 .hero.darkroom .bench-mono { clip-path: circle(150% at var(--reveal-x, 50%) var(--reveal-y, 50%)); }
 .hero.darkroom :focus-visible { outline-color: #d7e6ec; }
+.typed-intro { display: inline-block; min-height: 1.13em; }
+.typed-intro.is-typing::after { content: ""; display: inline-block; height: .8em; width: .055em; margin-left: .1em; background: currentColor; vertical-align: -.02em; }
+
 .project-capture {
   width: 100%;
   aspect-ratio: 1.2;
@@ -338,7 +356,17 @@ h3 { line-height: 1.2; }
   .hero, .bench-mono { transition: none; }
 }
 
-
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: ease-in-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bench.in-view .bench-picture { animation: workbench-arrival 6.2s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
 
 /* All six faces share the tallest grid row. */
 .work { padding-top: clamp(2rem, 4vw, 3.6rem); }

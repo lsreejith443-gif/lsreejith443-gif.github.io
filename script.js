@@ -1,10 +1,108 @@
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const hero = document.querySelector(".hero");
-const benchPicture = document.querySelector(".bench-picture");
-benchPicture.addEventListener("click", () => {
+const bench = document.querySelector(".bench");
+const hero = bench.closest(".hero");
+const benchPicture = bench.querySelector(".bench-picture");
+const wave = bench.querySelector(".bench-wave");
+const waveContext = wave.getContext("2d");
+let waveFrame = 0;
+
+function drawWave(time) {
+  const { width, height } = wave;
+  const isDark = hero.classList.contains("darkroom");
+  waveContext.clearRect(0, 0, width, height);
+  for (let band = 0; band < 5; band += 1) {
+    waveContext.beginPath();
+    waveContext.strokeStyle = isDark ? "rgba(240,244,248,.28)" : "rgba(50,74,113,.19)";
+    waveContext.lineWidth = 1.7;
+    for (let x = 0; x <= width; x += 5) {
+      const ratio = x / width;
+      const ramp = Math.sin(Math.PI * ratio);
+      const phase = ratio * 11 - time / 920 + band * .19;
+      const y = height * .52 + ramp * Math.sin(phase) * (37 + band * 10) + band * 6;
+      if (x === 0) waveContext.moveTo(x, y);
+      else waveContext.lineTo(x, y);
+    }
+    waveContext.stroke();
+  }
+}
+
+function startWave() {
+  cancelAnimationFrame(waveFrame);
+  drawWave(0);
+  if (reducedMotion.matches) return;
+  const started = performance.now();
+  function animate(now) {
+    drawWave(now - started);
+    if (now - started < 4300) waveFrame = requestAnimationFrame(animate);
+  }
+  waveFrame = requestAnimationFrame(animate);
+}
+
+benchPicture.addEventListener("click", (event) => {
+  const bounds = benchPicture.getBoundingClientRect();
+  if (event.detail && bounds.width && bounds.height) {
+    const relative = (value, edge, size) => Math.max(0, Math.min(100, (value - edge) / size * 100)) + "%";
+    benchPicture.style.setProperty("--reveal-x", relative(event.clientX, bounds.left, bounds.width));
+    benchPicture.style.setProperty("--reveal-y", relative(event.clientY, bounds.top, bounds.height));
+  } else {
+    benchPicture.style.removeProperty("--reveal-x");
+    benchPicture.style.removeProperty("--reveal-y");
+  }
   const darkroom = hero.classList.toggle("darkroom");
   benchPicture.setAttribute("aria-pressed", String(darkroom));
+  startWave();
+  typeIntroduction();
 });
+bench.addEventListener("pointerenter", (event) => {
+  if (event.pointerType === "mouse") startWave();
+});
+reducedMotion.addEventListener("change", startWave);
+startWave();
+
+const typedIntro = document.querySelector(".typed-intro");
+const introduction = typedIntro.textContent;
+let typingTimer;
+
+function typeIntroduction() {
+  clearTimeout(typingTimer);
+  if (reducedMotion.matches) {
+    typedIntro.textContent = introduction;
+    typedIntro.classList.remove("is-typing");
+    return;
+  }
+
+  typedIntro.classList.add("is-typing");
+  typedIntro.textContent = "";
+  let length = 0;
+  const phases = [
+    { target: introduction.length, delay: 58, hold: 720 },
+    { target: 0, delay: 31, hold: 160 },
+    { target: introduction.length, delay: 58, hold: 250 },
+  ];
+  let phaseIndex = 0;
+  function step() {
+    const phase = phases[phaseIndex];
+    if (!phase) {
+      typedIntro.classList.remove("is-typing");
+      return;
+    }
+    if (length === phase.target) {
+      phaseIndex += 1;
+      typingTimer = setTimeout(step, phase.hold);
+      return;
+    }
+    length += Math.sign(phase.target - length);
+    typedIntro.textContent = introduction.slice(0, length);
+    typingTimer = setTimeout(step, phase.delay);
+  }
+  typingTimer = setTimeout(step, 130);
+}
+reducedMotion.addEventListener("change", typeIntroduction);
+typeIntroduction();
+
+new IntersectionObserver(([entry]) => {
+  bench.classList.toggle("in-view", entry.isIntersecting);
+}, { threshold: .12 }).observe(bench);
 
 const lab = document.querySelector(".model-lab");
 const graph = lab.querySelector(".model-plot");
