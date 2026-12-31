@@ -15,8 +15,8 @@
 #hand-help ol { padding-left: 1.45rem; }
 #hand-help li { margin-block: .45rem; }
 #hand-help li::marker, #hand-help b { color: var(--rust); font-weight: 700; }
+#hand-help form { margin-top: 1rem; }
 #hand-help .paper-button { background: var(--lime); }
-.hand-privacy { color: var(--muted); margin-block: 1rem; font-size: .89rem; }
 #hand-note {
   pointer-events: none; position: fixed; top: 5.6rem; left: 50%; z-index: 12;
   width: min(22rem,90vw); translate: -50% 0; transform-origin: 50% 0;
@@ -44,6 +44,14 @@
   background: radial-gradient(circle,var(--rust) 0 4px,white 4px 6px,#fbfaf6e8 6px);
 }
 #hand-pointer.pinch::after { background: var(--lime); width: 20px; height: 20px; }
+#hand-pointer[data-scroll]::before {
+  content: attr(data-scroll); position: absolute; white-space: nowrap;
+  background: var(--lime); color: var(--blue); border: 1px solid var(--blue);
+  border-radius: .4rem; padding: .35rem .65rem; font: 700 .9rem var(--mono);
+  box-shadow: 2px 2px var(--blue); left: var(--cue-x); translate: -50% 0;
+}
+#hand-pointer[data-scroll^="↑"]::before { top: 42px; }
+#hand-pointer[data-scroll^="↓"]::before { bottom: 42px; }
 .hand-aim { outline: 3px dashed var(--rust) !important; outline-offset: 3px; }
 @media (prefers-reduced-motion:no-preference) {
   #hand-note.shown { animation: note-pin .52s var(--out) both; }

@@ -5,7 +5,7 @@
   const help = document.getElementById('hand-help');
   const note = document.getElementById('hand-note');
   const cursor = document.getElementById('hand-pointer');
-  const duration = 30000;
+  const idleLimit = 30000;
   let session, fade, target;
   toggle.hidden = false;
 
@@ -41,48 +41,73 @@
     s.worker?.terminate();
     s.video.srcObject?.getTracks().forEach(t => t.stop());
     s.video.srcObject = null;
+    delete cursor.dataset.scroll;
     cursor.hidden = true;
     cursor.classList.remove('pinch');
     aim(null);
     status('Hand mouse', 'Hand mouse');
     notify(title, detail);
   }
+  function activity(s) {
+    s.end = performance.now() + idleLimit;
+  }
+  function idleStop() {
+    stop('Manual control', 'No hand activity for 30 seconds. Camera off.');
+  }
   function activate(s) {
     clearTimeout(s.timeout);
-    s.end = performance.now() + duration;
-    s.timeout = setTimeout(() => stop('Time’s up', 'Back to manual control. Camera off.'), duration);
+    activity(s);
+    s.scrollY = window.scrollY;
     function tick() {
       const remaining = Math.max(0, s.end - performance.now());
-      if (!remaining) return stop('Time’s up', 'Back to manual control. Camera off.');
-      cursor.style.setProperty('--left', remaining / duration * 100 + '%');
-      const seconds = Math.ceil(remaining / 1000) + 's';
+      if (!remaining) return idleStop();
+      cursor.style.setProperty('--left', remaining / idleLimit * 100 + '%');
+      const seconds = remaining > 10000 ? 'Stop' : Math.ceil(remaining / 1000) + 's';
       if (s.seconds !== seconds) {
         s.seconds = seconds;
-        status(seconds, 'Stop hand mouse · ' + seconds + ' left');
+        status(seconds, 'Stop hand mouse');
       }
     }
     tick();
     s.clock = setInterval(tick, 200);
-    notify('Hand mouse on · 30s', 'Point to move. Pinch to click. Hold at an edge to scroll.');
+    notify('Hand mouse on', 'Point to move. Pinch to click. Hold near the top or bottom to scroll.');
+  }
+  // Animate between camera frames, but never keep scrolling on stale input.
+  function scrollFrame(s, now) {
+    const dt = Math.min(40, now - (s.lastFrame || now));
+    s.lastFrame = now;
+    if (!s.edge || now - s.seen > 180 || now - s.since < 300 || now >= s.end) {
+      if (cursor.hasAttribute('data-scroll')) delete cursor.dataset.scroll;
+      return;
+    }
+    const before = window.scrollY;
+    const speed = .18 + .56 * s.depth;
+    window.scrollBy({top: s.edge * speed * dt, behavior:'instant'});
+    s.scrollY = window.scrollY;
+    if (s.scrollY === before) { delete cursor.dataset.scroll; return; }
+    activity(s);
+    const cue = s.edge < 0 ? '↑ Scroll up' : '↓ Scroll down';
+    if (cursor.dataset.scroll !== cue) cursor.dataset.scroll = cue;
+    cursor.style.setProperty('--cue-x', 17 + Math.max(80 - s.x, Math.min(0, innerWidth - 80 - s.x)) + 'px');
   }
   const clamp = x => Math.max(0, Math.min(1, x));
   function track(s, points) {
     const now = performance.now();
-    if (s.end && now >= s.end) return stop();
+    if (s.end && now >= s.end) return idleStop();
     if (!points) {
+      s.edge = 0;
       s.palm = 0;
       if (now - s.seen > 240) {
         cursor.hidden = true;
         aim(null);
         s.x = null;
-        s.edge = 0;
+        s.anchor = null;
         s.armed = false;
         s.pinch = false;
         cursor.classList.remove('pinch');
       }
       return;
     }
-    const dt = Math.min(100, now - s.seen);
     s.seen = now;
     const ratio = s.video.videoWidth / s.video.videoHeight;
     const dist = (a,b) => Math.hypot((points[a].x - points[b].x) * ratio, points[a].y - points[b].y);
@@ -109,6 +134,11 @@
       s.x += (x - s.x) * blend;
       s.y += (y - s.y) * blend;
     }
+    // Measure displacement from the last deliberate move, ignoring small camera jitter.
+    if (!s.anchor || Math.hypot(s.x - s.anchor.x, s.y - s.anchor.y) > Math.max(12, innerWidth * .012)) {
+      if (s.anchor) activity(s);
+      s.anchor = {x:s.x, y:s.y};
+    }
     cursor.hidden = false;
     cursor.style.transform = 'translate3d(' + s.x + 'px,' + s.y + 'px,0)';
     const hit = document.elementFromPoint(s.x, s.y)?.closest('a[href],button:not(:disabled),input[type=range]:not(:disabled),select');
@@ -120,6 +150,8 @@
     }
     if (gap < .23 && s.armed && !s.pinch) {
       s.armed = false;
+      s.edge = 0;
+      activity(s);
       s.pinch = true;
       cursor.classList.add('pinch');
       if (hit && now - s.lastClick > 550) {
@@ -132,12 +164,16 @@
           hit.selectedIndex = (hit.selectedIndex + 1) % hit.options.length;
           hit.dispatchEvent(new Event('change', {bubbles:true}));
         } else hit.click();
+        s.scrollY = window.scrollY;
         return;
       }
     }
-    const edge = gap < .36 || hit ? 0 : s.y < 20 ? -1 : s.y > innerHeight - 34 ? 1 : 0;
+    // Let content pass under the pointer without interrupting the scroll.
+    const band = Math.min(120, Math.max(54, innerHeight * .12));
+    const edge = gap < .36 || hit?.closest('.site-head') ? 0 :
+      s.y < band ? -1 : s.y > innerHeight - band ? 1 : 0;
+    s.depth = clamp(1 - Math.min(s.y, innerHeight - s.y) / band);
     if (s.edge !== edge) { s.edge = edge; s.since = now; }
-    if (edge && now - s.since > 320) window.scrollBy(0, edge * dt * .52);
   }
 
   async function start() {
@@ -162,7 +198,7 @@
       video.srcObject = stream;
       stream.getVideoTracks()[0].onended = () => { if (session === s) stop(); };
       s.timeout = setTimeout(fail, 60000);
-      notify('Loading hand tracking…', 'Camera on. Video stays in your browser.', 0);
+      notify('Loading hand tracking…', 'Get ready to show an open palm.', 0);
       await video.play();
       if (session !== s) return;
       const worker = s.worker = new Worker('./hand-worker.js');
@@ -170,6 +206,7 @@
       function capture(now) {
         if (session !== s) return;
         s.raf = requestAnimationFrame(capture);
+        if (s.end) scrollFrame(s, now);
         if (pending || now - last < 45 || video.readyState < 2 || frameTime === video.currentTime) return;
         pending = true;
         frameTime = video.currentTime;
@@ -212,9 +249,13 @@
     stop();
   }
   // Stop on a physical gesture, but keep its normal browser action intact.
-  for (const type of ['pointermove','pointerdown','wheel','keydown']) {
+  for (const type of ['pointermove','pointerdown','wheel','touchmove','keydown']) {
     window.addEventListener(type,manual,{capture:true,passive:true});
   }
+  // Catch scrollbar drags and other native page scrolling without stopping our own frames.
+  window.addEventListener('scroll', () => {
+    if (session?.end && window.scrollY !== session.scrollY) stop();
+  }, {passive:true});
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   window.addEventListener('pagehide', () => stop());
 })();
