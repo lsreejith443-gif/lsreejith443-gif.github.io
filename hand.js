@@ -9,6 +9,22 @@
   let session, fade, target;
   toggle.hidden = false;
 
+  const tipNote = toggle.querySelector('.hand-tip');
+  const tipTimer = setTimeout(() => {
+    if (document.hidden || window.scrollY > 80 || help.open || session) return;
+    try {
+      if (sessionStorage.getItem('hand-tip-seen')) return;
+      sessionStorage.setItem('hand-tip-seen', 'yes');
+    } catch { /* Storage may be disabled. */ }
+    tipNote.hidden = false;
+    setTimeout(hideTip, 5400);
+  }, 1100);
+  function hideTip() {
+    clearTimeout(tipTimer);
+    tipNote.hidden = true;
+  }
+  window.addEventListener('scroll', hideTip, {once:true, passive:true});
+
   function notify(title, message, ms = 3200) {
     clearTimeout(fade);
     const heading = document.createElement('strong');
@@ -102,9 +118,7 @@
     mode.offset += .48 * (height - mode.origin - mode.offset);
     const amount = clamp((Math.abs(mode.offset) - .025) / .085);
     s.speed = Math.sign(mode.offset) * amount * .85;
-    cursor.hidden = false;
-    cursor.style.transform = 'translate3d(' + innerWidth/2 + 'px,' +
-      (innerHeight/2 + Math.sign(s.speed) * amount * innerHeight * .12) + 'px,0)';
+    setDestination(s, innerWidth/2, innerHeight/2 + Math.sign(s.speed) * amount * innerHeight * .12);
     const cue = !s.speed ? '↕ Move hand up or down' : s.speed < 0 ? '↑ Scroll up' : '↓ Scroll down';
     if (cursor.dataset.scroll !== cue) cursor.dataset.scroll = cue;
     return true;
@@ -118,6 +132,41 @@
     if (window.scrollY !== before) activity(s);
   }
   const clamp = x => Math.max(0, Math.min(1, x));
+  function hitAt(s) {
+    return document.elementFromPoint(s.x, s.y)?.closest('a[href],button:not(:disabled),input[type=range]:not(:disabled),select');
+  }
+  function setDestination(s, x, y) {
+    if (s.x == null) {
+      s.x = s.toX = x;
+      s.y = s.toY = y;
+      s.vx = s.vy = 0;
+      return;
+    }
+    // Ignore small landmark tremors, but follow deliberate sweeps closely.
+    const d = Math.hypot(x - s.toX, y - s.toY);
+    const quiet = Math.min(6, Math.max(3, innerWidth * .0035));
+    if (d < quiet) return;
+    const weight = Math.min(1, .22 + (d - quiet) / 45);
+    s.toX += (x - s.toX) * weight;
+    s.toY += (y - s.toY) * weight;
+  }
+  // Integrate a critically damped spring on display frames, independent of inference rate.
+  function drawPointer(s, now) {
+    if (s.x == null) return;
+    const dt = Math.max(0, Math.min(.05, (now - (s.drawTime || now)) / 1000));
+    s.drawTime = now;
+    const rate = 37;
+    const decay = Math.exp(-rate * dt);
+    const dx = s.x - s.toX, dy = s.y - s.toY;
+    const ax = s.vx + rate * dx, ay = s.vy + rate * dy;
+    s.x = s.toX + (dx + ax * dt) * decay;
+    s.y = s.toY + (dy + ay * dt) * decay;
+    s.vx = (s.vx - rate * ax * dt) * decay;
+    s.vy = (s.vy - rate * ay * dt) * decay;
+    cursor.style.transform = 'translate3d(' + s.x.toFixed(2) + 'px,' + s.y.toFixed(2) + 'px,0)';
+    cursor.hidden = false;
+    if (!s.scroll) aim(hitAt(s));
+  }
   function track(s, points) {
     const now = performance.now();
     if (s.end && now >= s.end) return idleStop();
@@ -157,22 +206,17 @@
     const x = clamp((.85 - tip.x) / .70) * (innerWidth - 1);
     const y = clamp((tip.y - .12) / .69) * (innerHeight - 1);
     // Lock aim as the fingers come together, so the pinch itself cannot drag a link away.
-    if (s.x == null) { s.x = x; s.y = y; }
-    if (gap > .36) {
-      const move = Math.hypot(x - s.x, y - s.y);
-      const blend = move < 3 ? 0 : Math.min(.78, .24 + move / 230);
-      s.x += (x - s.x) * blend;
-      s.y += (y - s.y) * blend;
+    if (s.x == null || (gap > .36 && !s.pinch)) setDestination(s, x, y);
+    else {
+      s.toX = s.x;
+      s.toY = s.y;
+      s.vx = s.vy = 0;
     }
     // Measure displacement from the last deliberate move, ignoring small camera jitter.
     if (!s.anchor || Math.hypot(s.x - s.anchor.x, s.y - s.anchor.y) > Math.max(12, innerWidth * .012)) {
       if (s.anchor) activity(s);
       s.anchor = {x:s.x, y:s.y};
     }
-    cursor.hidden = false;
-    cursor.style.transform = 'translate3d(' + s.x + 'px,' + s.y + 'px,0)';
-    const hit = document.elementFromPoint(s.x, s.y)?.closest('a[href],button:not(:disabled),input[type=range]:not(:disabled),select');
-    aim(hit);
     if (gap > .42) {
       s.armed = true;
       s.pinch = false;
@@ -183,6 +227,7 @@
       activity(s);
       s.pinch = true;
       cursor.classList.add('pinch');
+      const hit = hitAt(s);
       if (hit && now - s.lastClick > 550) {
         s.lastClick = now;
         if (hit.matches('input[type=range]')) {
@@ -228,7 +273,10 @@
       function capture(now) {
         if (session !== s) return;
         s.raf = requestAnimationFrame(capture);
-        if (s.end) scrollFrame(s, now);
+        if (s.end) {
+          scrollFrame(s, now);
+          drawPointer(s, now);
+        }
         if (pending || now - last < 45 || video.readyState < 2 || frameTime === video.currentTime) return;
         pending = true;
         frameTime = video.currentTime;
@@ -259,6 +307,7 @@
     }
   }
   toggle.onclick = () => {
+    hideTip();
     if (session) { stop(); return; }
     help.returnValue = '';
     help.showModal();

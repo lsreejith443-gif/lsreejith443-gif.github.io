@@ -1,8 +1,26 @@
 .hand-toggle {
-  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
   background: var(--lime); color: var(--blue); min-width: 42px;
 }
 .hand-toggle[aria-pressed="true"] { color: var(--paper); background: var(--blue); }
+.hand-tip {
+  position: absolute; right: 0; top: calc(100% + 1.2rem); pointer-events: none;
+  width: min(14rem,85vw); padding: .85rem 1rem; white-space: normal;
+  text-align: left; font: 400 .95rem/1.35 "DM Sans", system-ui, sans-serif; color: var(--ink);
+  background: linear-gradient(165deg,#fafbcf,var(--lime)); border: 1px solid #adaf70;
+  box-shadow: 2px 3px 0 #23294322, 0 6px 12px #23294315;
+  transform: rotate(-2deg); transform-origin: 88% 0;
+}
+.hand-tip b { display:block; margin-bottom:.25rem; color:var(--blue); font:700 .96rem var(--mono); }
+.hand-tip::before {
+  content: ""; position: absolute; right: 14px; top: -8px; width: 14px; height: 14px;
+  background:#fafbcf; border: solid #adaf70; border-width: 1px 1px 0 0; transform:rotate(-45deg);
+}
+.hand-tip::after {
+  content:""; position:absolute; left:46%; top:-5px; width:11px; height:11px;
+  background: radial-gradient(circle at 35% 28%,#ffcebb,var(--rust) 43%,#64130c);
+  border-radius:50%; box-shadow:1px 3px 3px #21163077;
+}
 .hand-toggle svg { flex: none; }
 .hand-toggle:hover { border-color: var(--blue); box-shadow: 3px 3px var(--blue); }
 #hand-help {
@@ -33,7 +51,7 @@
 #hand-note strong { display: block; font: 700 1rem var(--mono); color: var(--blue); margin-bottom: .25rem; }
 #hand-note.shown { opacity: 1; transform: rotate(-1deg); }
 #hand-pointer {
-  --left: 100%; position: fixed; top: 0; left: 0; z-index: 20; pointer-events: none;
+  --left: 100%; will-change: transform; position: fixed; top: 0; left: 0; z-index: 20; pointer-events: none;
   translate: -50% -50%; width: 34px; height: 34px; border-radius: 50%;
   background: conic-gradient(var(--blue) var(--left),#c8c9bd80 0);
   box-shadow: 0 0 0 2px white, 1px 3px 7px #23294366;
@@ -54,6 +72,9 @@
 #hand-pointer[data-scroll] { box-shadow: 0 0 0 3px white, 0 0 0 5px var(--blue); }
 .hand-aim { outline: 3px dashed var(--rust) !important; outline-offset: 3px; }
 @media (prefers-reduced-motion:no-preference) {
+  .hand-tip { animation: note-pin .5s var(--out) both, note-lift .38s ease-in 5s forwards; }
+  #hand-pointer:not([hidden]) { animation: cursor-in .21s var(--out); }
+  @keyframes cursor-in { from { opacity: 0; scale: .65; } to { opacity: 1; scale: 1; } }
   #hand-note.shown { animation: note-pin .52s var(--out) both; }
   #hand-note.leaving { animation: note-lift .42s ease-in both; }
   #hand-pointer::after { transition: width .12s, height .12s; }
