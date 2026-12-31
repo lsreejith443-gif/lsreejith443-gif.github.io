@@ -57,7 +57,6 @@
   function activate(s) {
     clearTimeout(s.timeout);
     activity(s);
-    s.scrollY = window.scrollY;
     function tick() {
       const remaining = Math.max(0, s.end - performance.now());
       if (!remaining) return idleStop();
@@ -70,34 +69,64 @@
     }
     tick();
     s.clock = setInterval(tick, 200);
-    notify('Hand mouse on', 'Point to move. Pinch to click. Hold near the top or bottom to scroll.');
+    notify('Hand mouse on', 'Point to move. Pinch to click. Show a V sign to scroll.');
   }
-  // Animate between camera frames, but never keep scrolling on stale input.
+  // The V sign sets a neutral position wherever the hand is comfortable.
+  // Small vertical offsets control speed, without needing to reach a screen edge.
+  function scrollGesture(s, points, dist, gap, now) {
+    const straight = i => dist(i,0) > 1.10 * dist(i-2,0) &&
+      dist(i,i-3) > .82 * (dist(i,i-2) + dist(i-2,i-3));
+    const two = gap > .32 && straight(8) && straight(12) && !straight(16) && !straight(20);
+    if (!two) {
+      s.speed = 0;
+      if (s.scroll && now - s.scroll.last < 140) return true;
+      s.scroll = null;
+      delete cursor.dataset.scroll;
+      return false;
+    }
+    const height = (points[5].y + points[9].y + points[6].y + points[10].y) / 4;
+    const mode = s.scroll ||= {origin:height, start:now, offset:0};
+    mode.last = now;
+    aim(null);
+    s.armed = false;
+    s.pinch = false;
+    cursor.classList.remove('pinch');
+    if (now - mode.start < 160) {
+      mode.origin = height;
+      return true;
+    }
+    if (!mode.ready) {
+      mode.ready = true;
+      activity(s);
+    }
+    mode.offset += .48 * (height - mode.origin - mode.offset);
+    const amount = clamp((Math.abs(mode.offset) - .025) / .085);
+    s.speed = Math.sign(mode.offset) * amount * .85;
+    cursor.hidden = false;
+    cursor.style.transform = 'translate3d(' + innerWidth/2 + 'px,' +
+      (innerHeight/2 + Math.sign(s.speed) * amount * innerHeight * .12) + 'px,0)';
+    const cue = !s.speed ? '↕ Move hand up or down' : s.speed < 0 ? '↑ Scroll up' : '↓ Scroll down';
+    if (cursor.dataset.scroll !== cue) cursor.dataset.scroll = cue;
+    return true;
+  }
   function scrollFrame(s, now) {
     const dt = Math.min(40, now - (s.lastFrame || now));
     s.lastFrame = now;
-    if (!s.edge || now - s.seen > 180 || now - s.since < 300 || now >= s.end) {
-      if (cursor.hasAttribute('data-scroll')) delete cursor.dataset.scroll;
-      return;
-    }
+    if (!s.speed || now - s.seen > 200 || now >= s.end) return;
     const before = window.scrollY;
-    const speed = .18 + .56 * s.depth;
-    window.scrollBy({top: s.edge * speed * dt, behavior:'instant'});
-    s.scrollY = window.scrollY;
-    if (s.scrollY === before) { delete cursor.dataset.scroll; return; }
-    activity(s);
-    const cue = s.edge < 0 ? '↑ Scroll up' : '↓ Scroll down';
-    if (cursor.dataset.scroll !== cue) cursor.dataset.scroll = cue;
-    cursor.style.setProperty('--cue-x', 17 + Math.max(80 - s.x, Math.min(0, innerWidth - 80 - s.x)) + 'px');
+    window.scrollBy({top:s.speed * dt, behavior:'instant'});
+    if (window.scrollY !== before) activity(s);
   }
   const clamp = x => Math.max(0, Math.min(1, x));
   function track(s, points) {
     const now = performance.now();
     if (s.end && now >= s.end) return idleStop();
     if (!points) {
-      s.edge = 0;
+      s.speed = 0;
       s.palm = 0;
       if (now - s.seen > 240) {
+        s.scroll = null;
+        delete cursor.dataset.scroll;
         cursor.hidden = true;
         aim(null);
         s.x = null;
@@ -123,6 +152,7 @@
       if (now - s.palm < 460) return;
       activate(s);
     }
+    if (scrollGesture(s, points, dist, gap, now)) return;
     const tip = points[8];
     const x = clamp((.85 - tip.x) / .70) * (innerWidth - 1);
     const y = clamp((tip.y - .12) / .69) * (innerHeight - 1);
@@ -150,7 +180,6 @@
     }
     if (gap < .23 && s.armed && !s.pinch) {
       s.armed = false;
-      s.edge = 0;
       activity(s);
       s.pinch = true;
       cursor.classList.add('pinch');
@@ -164,16 +193,9 @@
           hit.selectedIndex = (hit.selectedIndex + 1) % hit.options.length;
           hit.dispatchEvent(new Event('change', {bubbles:true}));
         } else hit.click();
-        s.scrollY = window.scrollY;
         return;
       }
     }
-    // Let content pass under the pointer without interrupting the scroll.
-    const band = Math.min(120, Math.max(54, innerHeight * .12));
-    const edge = gap < .36 || hit?.closest('.site-head') ? 0 :
-      s.y < band ? -1 : s.y > innerHeight - band ? 1 : 0;
-    s.depth = clamp(1 - Math.min(s.y, innerHeight - s.y) / band);
-    if (s.edge !== edge) { s.edge = edge; s.since = now; }
   }
 
   async function start() {
@@ -252,10 +274,8 @@
   for (const type of ['pointermove','pointerdown','wheel','touchmove','keydown']) {
     window.addEventListener(type,manual,{capture:true,passive:true});
   }
-  // Catch scrollbar drags and other native page scrolling without stopping our own frames.
-  window.addEventListener('scroll', () => {
-    if (session?.end && window.scrollY !== session.scrollY) stop();
-  }, {passive:true});
+  // A page scroll event alone cannot distinguish a gesture from a manual scroll.
+  // Physical wheel, touch, pointer and key events above are the takeover signals.
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   window.addEventListener('pagehide', () => stop());
 })();

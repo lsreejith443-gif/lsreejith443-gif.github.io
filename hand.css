@@ -48,10 +48,10 @@
   content: attr(data-scroll); position: absolute; white-space: nowrap;
   background: var(--lime); color: var(--blue); border: 1px solid var(--blue);
   border-radius: .4rem; padding: .35rem .65rem; font: 700 .9rem var(--mono);
-  box-shadow: 2px 2px var(--blue); left: var(--cue-x); translate: -50% 0;
+  box-shadow: 2px 2px var(--blue); left: 50%; bottom: 46px; translate: -50% 0;
 }
-#hand-pointer[data-scroll^="↑"]::before { top: 42px; }
-#hand-pointer[data-scroll^="↓"]::before { bottom: 42px; }
+#hand-pointer[data-scroll]::after { background: var(--lime); }
+#hand-pointer[data-scroll] { box-shadow: 0 0 0 3px white, 0 0 0 5px var(--blue); }
 .hand-aim { outline: 3px dashed var(--rust) !important; outline-offset: 3px; }
 @media (prefers-reduced-motion:no-preference) {
   #hand-note.shown { animation: note-pin .52s var(--out) both; }
