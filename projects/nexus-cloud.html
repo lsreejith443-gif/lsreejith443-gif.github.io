@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf6">
+  <meta name="description" content="Nexus Cloud is a local dashboard for starting Python services, reading logs and building Docker images from GitHub.">
+  <title>Nexus Cloud | Sreejith L</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css?v=footer4">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <a class="wordmark" href="../" aria-label="Sreejith L, home"><img src="../assets/mark.svg" alt="" width="34" height="34"><span>Sreejith L</span></a>
+    <nav aria-label="Main navigation">
+      <a href="../#work">Projects</a>
+      <a href="../#about">About</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </header>
+  <main class="case shell" id="main">
+    <a class="case-back" href="../#work">Back to the pinboard</a>
+    <div class="case-content">
+      <div style="display:grid;gap:1.6rem;min-width:0">
+        <a href="../assets/nexus-cloud.png"><img class="project-capture case-capture" src="../assets/nexus-cloud.png" width="1280" height="860" alt="Enlarge the dashboard showing two running services, one stopped service and the activity log."></a>
+        <a href="../assets/nexus-deploy.png"><img class="project-capture case-capture" src="../assets/nexus-deploy.png" width="1280" height="860" alt="Enlarge the GitHub deployment form showing the Docker engine access warning."></a>
+      </div>
+      <article>
+        <h1>Nexus Cloud</h1>
+        <p class="look-name">Cloud engineering · Python, GitHub &amp; Docker</p>
+        <p>How can I tell whether an app is actually ready to use? I built a local dashboard that starts Python services, checks their health and shows their output in one place.</p>
+        <p>Restart the sample API and watch its process ID change. The controller waits for a response from <code>/health</code> before marking it as running. App definitions survive a restart, while the activity log stays in memory.</p>
+        <p>For Docker, the controller checks out a trusted GitHub repository, records the commit and builds an image. A restart reuses the container. A rebuild picks up source changes.</p>
+        <p>The browser test passed for sign-in and Python app controls. The deployment screenshot shows how the dashboard handles denied engine access. Docker recovery tests use simulated commands. A live start timed out, so verifying a running container is my next step.</p>
+        <p>This version runs on one computer. AWS hosting and Kubernetes are planned.</p>
+        <div class="case-links">
+          <a class="plain-link" href="https://github.com/lsreejith443-gif/cloud101/tree/main/nexus-cloud">View source code</a>
+          <a class="plain-link" href="https://github.com/lsreejith443-gif/cloud101/blob/main/nexus-cloud/README.md#run-locally">Run locally</a>
+        </div>
+      </article>
+    </div>
+  </main>
+</body>
+</html>
