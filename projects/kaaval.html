@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf6">
+  <meta name="description" content="Scan suspicious messages, QR codes and payment requests in English, Malayalam and Hindi.">
+  <title>Kaaval 6.0 | Sreejith L</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css?v=9b17647c95">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <a class="wordmark" href="../" aria-label="Sreejith L, home"><img src="../assets/mark.svg" alt="" width="34" height="34"><span>Sreejith L</span></a>
+    <nav aria-label="Main navigation">
+      <a href="../#work">Projects</a>
+      <a href="../#about">About</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </header>
+  <main class="case shell" id="main">
+    <a class="case-back" href="../#work">Back to the pinboard</a>
+    <div class="case-content">
+      <img class="project-capture case-capture" src="./kaaval.png" width="1120" height="934" alt="Kaaval spots a payment request in a message promising a refund.">
+      <article>
+        <h1>Kaaval 6.0</h1>
+        <p class="look-name">Multilingual scam detection</p>
+        <p>A message promises a refund. The QR code asks you to pay. I built Kaaval to read both together and show exactly where the request changes direction.</p>
+        <p>I trained a compact PyTorch transformer for English, Malayalam and Hindi. The browser reads screenshots, decodes QR codes and checks UPI payment details. The optional Python backend inspects web pages and checks link reputation.</p>
+        <p>In a replay of 1,000 archived websites, Kaaval warned on 381 of 453 phishing pages. It also flagged 62 of 547 legitimate pages. A warning includes a caution or high-risk verdict. The language tests are too small to estimate real-world reliability in Hindi or Malayalam.</p>
+        <div class="case-links">
+          <a class="plain-link" href="https://lsreejith443-gif.github.io/kaaval/">Open Kaaval</a>
+          <a class="plain-link" href="https://github.com/lsreejith443-gif/kaaval">View on GitHub</a>
+          <a class="plain-link" href="https://github.com/lsreejith443-gif/kaaval/blob/main/AUDIT.md">Evaluation</a>
+        </div>
+      </article>
+    </div>
+  </main>
+</body>
+</html>
