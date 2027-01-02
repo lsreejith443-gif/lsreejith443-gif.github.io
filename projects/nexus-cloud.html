@@ -32,11 +32,11 @@
         <p>How can I tell whether an app is actually ready to use? I built a local dashboard that starts Python services, checks their health and shows their output in one place.</p>
         <p>Restart the sample API and watch its process ID change. The controller waits for a response from <code>/health</code> before marking it as running. App definitions survive a restart, while the activity log stays in memory.</p>
         <p>For Docker, the controller checks out a trusted GitHub repository, records the commit and builds an image. A restart reuses the container. A rebuild picks up source changes.</p>
-        <p>The browser test passed for sign-in and Python app controls. The deployment screenshot shows how the dashboard handles denied engine access. On Linux, <a href="https://github.com/lsreejith443-gif/cloud101/actions/runs/53013380718">GitHub Actions verified a real Docker deployment</a>. The test checked the exact Cloud 101 page over HTTP, stopped the container and verified the same page after starting it again with the same ID. A separate Windows Docker Desktop startup issue remains under investigation.</p>
+        <p>The browser test passed for sign-in and Python app controls. The deployment screenshot shows how the dashboard handles denied engine access. On Linux, <a href="https://github.com/lsreejith443-gif/nexus-cloud/actions/workflows/nexus-docker.yml">GitHub Actions verified a real Docker deployment</a>. The test checked the exact sample page over HTTP, stopped the container and verified the same page after starting it again with the same ID. A separate Windows Docker Desktop startup issue remains under investigation.</p>
         <p>This version runs on one computer. AWS hosting and Kubernetes are planned.</p>
         <div class="case-links">
-          <a class="plain-link" href="https://github.com/lsreejith443-gif/cloud101/tree/main/nexus-cloud">View source code</a>
-          <a class="plain-link" href="https://github.com/lsreejith443-gif/cloud101/blob/main/nexus-cloud/README.md#run-locally">Run locally</a>
+          <a class="plain-link" href="https://github.com/lsreejith443-gif/nexus-cloud">View source code</a>
+          <a class="plain-link" href="https://github.com/lsreejith443-gif/nexus-cloud/blob/main/README.md#run-locally">Run locally</a>
         </div>
       </article>
     </div>
